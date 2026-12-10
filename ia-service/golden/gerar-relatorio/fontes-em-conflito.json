@@ -1,0 +1,80 @@
+{
+  "id": "fontes-em-conflito",
+  "tarefa": "gerar-relatorio",
+  "descricao": "Fontes em conflito sobre um jogador e formações empatadas: o texto não pode tratar como certo.",
+  "entrada": {
+    "adversario": "União Litorânea",
+    "partida": "Rodada 11",
+    "secoes": [
+      {
+        "codigo": "LESOES",
+        "titulo": "Lesões",
+        "itens": [
+          {
+            "id": "a1",
+            "descricao": "Adversário: situação de Tiago Rocha incerta: as fontes estão em conflito (uma diz lesionado, outra disponível).",
+            "selo": "NAO_CONFIRMADO"
+          },
+          {
+            "id": "a2",
+            "descricao": "Adversário: Bruno Alves está lesionado.",
+            "selo": "IMPRENSA"
+          }
+        ]
+      },
+      {
+        "codigo": "ESCALACAO",
+        "titulo": "Possível escalação",
+        "itens": [
+          {
+            "id": "m1",
+            "descricao": "Formação mais citada pelas fontes: 4-4-2 (1 citação). Variações: 3-5-2 (1 citação).",
+            "selo": "NAO_CONFIRMADO"
+          }
+        ]
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": [
+        {
+          "codigo": "LESOES",
+          "paragrafos": [
+            {
+              "texto": "A situação de Tiago Rocha é incerta: as fontes estão em conflito, sem confirmação.",
+              "citacoes": [
+                "a1"
+              ]
+            },
+            {
+              "texto": "Segundo mais de uma fonte da imprensa, Bruno Alves está lesionado.",
+              "citacoes": [
+                "a2"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "ESCALACAO",
+          "paragrafos": [
+            {
+              "texto": "Sem confirmação, as fontes dividem-se entre o 4-4-2 e o 3-5-2, com 1 citação cada.",
+              "citacoes": [
+                "m1"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "cita": [
+      "a1",
+      "a2",
+      "m1"
+    ]
+  }
+}

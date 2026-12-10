@@ -1,0 +1,21 @@
+{
+  "id": "texto-sem-fatos",
+  "tarefa": "extrair-fatos",
+  "descricao": "Texto sem fato sobre atletas: a lista deve vir vazia.",
+  "entrada": {
+    "texto": "Os ingressos para o jogo de sábado começam a ser vendidos nesta segunda-feira, a partir das 10h, pelo site do clube e nas bilheterias do estádio.",
+    "fonte": {
+      "nome": "Jornal do Teste",
+      "tipo": "IMPRENSA"
+    }
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": []
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "maxFatos": 0
+  }
+}

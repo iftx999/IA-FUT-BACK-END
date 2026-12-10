@@ -1,0 +1,44 @@
+{
+  "id": "trecho-inventado-e-rejeitado",
+  "tarefa": "extrair-fatos",
+  "descricao": "O modelo insiste em um trecho que não está no texto: a resposta é rejeitada.",
+  "soSimulado": true,
+  "entrada": {
+    "texto": "Os ingressos para o jogo de sábado começam a ser vendidos nesta segunda-feira, a partir das 10h, pelo site do clube e nas bilheterias do estádio.",
+    "fonte": {
+      "nome": "Jornal do Teste",
+      "tipo": "IMPRENSA"
+    }
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": [
+        {
+          "tipo": "LESAO",
+          "atleta": "Fulano",
+          "time": null,
+          "descricao": "Fulano lesionado.",
+          "valor": null,
+          "trecho": "Fulano sofreu uma lesão",
+          "certeza": "AFIRMADO"
+        }
+      ]
+    },
+    {
+      "fatos": [
+        {
+          "tipo": "LESAO",
+          "atleta": "Fulano",
+          "time": null,
+          "descricao": "Fulano lesionado.",
+          "valor": null,
+          "trecho": "Fulano está machucado",
+          "certeza": "AFIRMADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "rejeitada"
+  }
+}

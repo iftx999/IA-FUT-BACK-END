@@ -1,0 +1,67 @@
+{
+  "id": "numero-errado-e-corrigido",
+  "tarefa": "gerar-relatorio",
+  "descricao": "A primeira resposta calcula um aproveitamento por conta própria; com o motivo, o modelo corrige na segunda tentativa.",
+  "soSimulado": true,
+  "entrada": {
+    "adversario": "Real Planalto",
+    "partida": "Rodada 3",
+    "secoes": [
+      {
+        "codigo": "COMO_JOGA",
+        "titulo": "Como joga",
+        "itens": [
+          {
+            "id": "m1",
+            "descricao": "Últimos 2 jogos: V 1x0 União (casa), E 0x0 Vila Nova (fora).",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "m2",
+            "descricao": "Na competição: 2 jogos, 1 vitória, 1 empate e 0 derrotas; 1 gol pró (0,50 por jogo) e 0 contra (0,00 por jogo).",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": [
+        {
+          "codigo": "COMO_JOGA",
+          "paragrafos": [
+            {
+              "texto": "O adversário tem 67% de aproveitamento em 2 jogos.",
+              "citacoes": [
+                "m2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "secoes": [
+        {
+          "codigo": "COMO_JOGA",
+          "paragrafos": [
+            {
+              "texto": "O adversário marcou 1 gol em 2 jogos e não sofreu nenhum.",
+              "citacoes": [
+                "m2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "tentativas": 2,
+    "cita": [
+      "m2"
+    ]
+  }
+}

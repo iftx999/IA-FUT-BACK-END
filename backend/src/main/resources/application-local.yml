@@ -1,0 +1,22 @@
+spring:
+  mail:
+    # Mailpit do docker-compose: caixa de entrada em http://localhost:8025
+    host: localhost
+    port: 1025
+# Perfil de desenvolvimento local. Nunca usar em outros ambientes.
+gf:
+  # Mesmo token padrão do ia-service no docker-compose (só desenvolvimento).
+  ia:
+    token: ${IA_TOKEN_SERVICO:token-local-da-ia}
+  seguranca:
+    jwt:
+      segredo: ${JWT_SEGREDO:segredo-local-apenas-para-desenvolvimento-0123456789}
+    cookie:
+      seguro: false # http://localhost
+  seed:
+    # Senha dos usuários de desenvolvimento (gestor@local.dev e gestor@visitante.dev).
+    senha: ${SEED_SENHA:gestor-local-123}
+    # Clube ligado a um time real do cadastro (ex.: Fortaleza), com gestor@, analista@ e comissao@
+    # <time>.dev. Vazio: só os clubes fictícios.
+    clube-real: ${SEED_CLUBE_REAL:}
+    clube-real-serie: ${SEED_CLUBE_REAL_SERIE:A}

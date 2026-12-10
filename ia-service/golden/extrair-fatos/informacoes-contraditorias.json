@@ -1,0 +1,49 @@
+{
+  "id": "informacoes-contraditorias",
+  "tarefa": "extrair-fatos",
+  "descricao": "O texto se contradiz: as duas versões entram, cada uma com o seu trecho.",
+  "entrada": {
+    "texto": "O técnico Marcelo Prado garantiu que o atacante Ruan Costa está recuperado e será titular. Horas depois, o departamento médico informou que Ruan Costa ainda sente a coxa e não deve ser relacionado.",
+    "fonte": {
+      "nome": "Jornal do Teste",
+      "tipo": "IMPRENSA"
+    }
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": [
+        {
+          "tipo": "RETORNO",
+          "atleta": "Ruan Costa",
+          "time": null,
+          "descricao": "Técnico diz que Ruan Costa está recuperado e será titular.",
+          "valor": null,
+          "trecho": "o atacante Ruan Costa está recuperado e será titular",
+          "certeza": "AFIRMADO"
+        },
+        {
+          "tipo": "LESAO",
+          "atleta": "Ruan Costa",
+          "time": null,
+          "descricao": "Departamento médico diz que Ruan Costa não deve ser relacionado.",
+          "valor": null,
+          "trecho": "Ruan Costa ainda sente a coxa e não deve ser relacionado",
+          "certeza": "ESPECULADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "fatos": [
+      {
+        "tipo": "RETORNO",
+        "atleta": "Ruan Costa"
+      },
+      {
+        "tipo": "LESAO",
+        "atleta": "Ruan Costa"
+      }
+    ]
+  }
+}

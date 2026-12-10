@@ -1,0 +1,864 @@
+{
+  "components": {
+    "schemas": {
+      "ExplicacaoRequisicao": {
+        "additionalProperties": false,
+        "properties": {
+          "competicao": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Competicao",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoCenario"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Itens",
+            "type": "array"
+          },
+          "time": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "competicao",
+          "itens"
+        ],
+        "title": "ExplicacaoRequisicao",
+        "type": "object"
+      },
+      "ExplicacaoResposta": {
+        "additionalProperties": false,
+        "properties": {
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "paragrafos": {
+            "items": {
+              "$ref": "#/components/schemas/Paragrafo"
+            },
+            "title": "Paragrafos",
+            "type": "array"
+          },
+          "tentativas": {
+            "title": "Tentativas",
+            "type": "integer"
+          },
+          "versaoPrompt": {
+            "title": "Versaoprompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modelo",
+          "versaoPrompt",
+          "tentativas",
+          "paragrafos"
+        ],
+        "title": "ExplicacaoResposta",
+        "type": "object"
+      },
+      "ExtracaoRequisicao": {
+        "additionalProperties": false,
+        "properties": {
+          "fonte": {
+            "$ref": "#/components/schemas/FonteDoTexto"
+          },
+          "publicadoEm": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicadoem"
+          },
+          "texto": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Texto",
+            "type": "string"
+          },
+          "timeAlvo": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time de interesse, se houver.",
+            "title": "Timealvo"
+          }
+        },
+        "required": [
+          "texto",
+          "fonte"
+        ],
+        "title": "ExtracaoRequisicao",
+        "type": "object"
+      },
+      "ExtracaoResposta": {
+        "additionalProperties": false,
+        "properties": {
+          "fatos": {
+            "items": {
+              "$ref": "#/components/schemas/FatoExtraido"
+            },
+            "title": "Fatos",
+            "type": "array"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "tentativas": {
+            "title": "Tentativas",
+            "type": "integer"
+          },
+          "versaoPrompt": {
+            "title": "Versaoprompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modelo",
+          "versaoPrompt",
+          "tentativas",
+          "fatos"
+        ],
+        "title": "ExtracaoResposta",
+        "type": "object"
+      },
+      "FatoExtraido": {
+        "additionalProperties": false,
+        "properties": {
+          "atleta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atleta"
+          },
+          "certeza": {
+            "enum": [
+              "AFIRMADO",
+              "ESPECULADO"
+            ],
+            "title": "Certeza",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "tipo": {
+            "enum": [
+              "LESAO",
+              "SUSPENSAO",
+              "RETORNO",
+              "PROVAVEL_ESCALACAO",
+              "MUDANCA_TATICA"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "tipo",
+          "atleta",
+          "time",
+          "descricao",
+          "valor",
+          "trecho",
+          "certeza"
+        ],
+        "title": "FatoExtraido",
+        "type": "object"
+      },
+      "FonteDoTexto": {
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "OFICIAL",
+              "API_ESPORTIVA",
+              "ESTATISTICA_ABERTA",
+              "IMPRENSA",
+              "DEFINIDA_PELO_CLUBE"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "FonteDoTexto",
+        "type": "object"
+      },
+      "ItemDoCenario": {
+        "additionalProperties": false,
+        "properties": {
+          "descricao": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "descricao"
+        ],
+        "title": "ItemDoCenario",
+        "type": "object"
+      },
+      "ItemDoDossie": {
+        "additionalProperties": false,
+        "properties": {
+          "descricao": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "selo": {
+            "enum": [
+              "CONFIRMADO_OFICIAL",
+              "IMPRENSA",
+              "NAO_CONFIRMADO"
+            ],
+            "title": "Selo",
+            "type": "string"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "RISCO",
+                  "ATENCAO",
+                  "VANTAGEM"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Só nos itens do cruzamento.",
+            "title": "Tipo"
+          }
+        },
+        "required": [
+          "id",
+          "descricao",
+          "selo"
+        ],
+        "title": "ItemDoDossie",
+        "type": "object"
+      },
+      "Paragrafo": {
+        "additionalProperties": false,
+        "properties": {
+          "citacoes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citacoes",
+            "type": "array"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "citacoes"
+        ],
+        "title": "Paragrafo",
+        "type": "object"
+      },
+      "Problema": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail"
+        ],
+        "title": "Problema",
+        "type": "object"
+      },
+      "RelatorioRequisicao": {
+        "additionalProperties": false,
+        "properties": {
+          "adversario": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Adversario",
+            "type": "string"
+          },
+          "partida": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partida"
+          },
+          "secoes": {
+            "items": {
+              "$ref": "#/components/schemas/SecaoDoPedido"
+            },
+            "maxItems": 10,
+            "title": "Secoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "adversario",
+          "secoes"
+        ],
+        "title": "RelatorioRequisicao",
+        "type": "object"
+      },
+      "RelatorioResposta": {
+        "additionalProperties": false,
+        "properties": {
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "secoes": {
+            "items": {
+              "$ref": "#/components/schemas/Secao"
+            },
+            "title": "Secoes",
+            "type": "array"
+          },
+          "tentativas": {
+            "title": "Tentativas",
+            "type": "integer"
+          },
+          "versaoPrompt": {
+            "title": "Versaoprompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modelo",
+          "versaoPrompt",
+          "tentativas",
+          "secoes"
+        ],
+        "title": "RelatorioResposta",
+        "type": "object"
+      },
+      "SaudeResposta": {
+        "additionalProperties": false,
+        "properties": {
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "prompts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Prompts",
+            "type": "object"
+          },
+          "provedor": {
+            "title": "Provedor",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "provedor",
+          "modelo",
+          "prompts"
+        ],
+        "title": "SaudeResposta",
+        "type": "object"
+      },
+      "Secao": {
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "enum": [
+              "CARTOES",
+              "LESOES",
+              "ESCALACAO",
+              "COMO_JOGA",
+              "BOLA_PARADA",
+              "CRUZAMENTO"
+            ],
+            "title": "Codigo",
+            "type": "string"
+          },
+          "paragrafos": {
+            "items": {
+              "$ref": "#/components/schemas/Paragrafo"
+            },
+            "title": "Paragrafos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "codigo",
+          "paragrafos"
+        ],
+        "title": "Secao",
+        "type": "object"
+      },
+      "SecaoDoPedido": {
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "enum": [
+              "CARTOES",
+              "LESOES",
+              "ESCALACAO",
+              "COMO_JOGA",
+              "BOLA_PARADA",
+              "CRUZAMENTO"
+            ],
+            "title": "Codigo",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoDossie"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Itens",
+            "type": "array"
+          },
+          "titulo": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "titulo",
+          "itens"
+        ],
+        "title": "SecaoDoPedido",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Extração de fatos e redação de relatórios com saída validada. O LLM nunca escreve número que não esteja no dossiê. Autenticação: token de serviço no cabeçalho Authorization.",
+    "title": "Gestão de Futebol · Serviço de IA",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/saude": {
+      "get": {
+        "operationId": "verificarSaude",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaudeResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Saude",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/v1/cenarios/explicacoes": {
+      "post": {
+        "operationId": "explicarCenario",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplicacaoRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplicacaoResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Explicar",
+        "tags": [
+          "cenarios"
+        ]
+      }
+    },
+    "/v1/fatos/extracoes": {
+      "post": {
+        "operationId": "extrairFatos",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtracaoRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtracaoResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Extrair",
+        "tags": [
+          "fatos"
+        ]
+      }
+    },
+    "/v1/relatorios": {
+      "post": {
+        "operationId": "gerarRelatorio",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelatorioRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelatorioResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gerar",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    }
+  }
+}

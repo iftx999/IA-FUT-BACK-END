@@ -1,0 +1,104 @@
+{
+  "id": "cruzamento-com-sugestoes-fundamentadas",
+  "tarefa": "gerar-relatorio",
+  "descricao": "Cruzamento com riscos e vantagens: cada sugestão cita os itens calculados que a sustentam.",
+  "entrada": {
+    "adversario": "Atlético Serrano",
+    "partida": "Rodada 20 · em casa",
+    "secoes": [
+      {
+        "codigo": "CARTOES",
+        "titulo": "Cartões",
+        "itens": [
+          {
+            "id": "C1",
+            "descricao": "Adversário: Caio Lacerda está suspenso.",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      },
+      {
+        "codigo": "CRUZAMENTO",
+        "titulo": "Cruzamento com o seu time",
+        "itens": [
+          {
+            "id": "X1",
+            "descricao": "Seu time: Marcos Lima (zagueiro) está lesionado. Outros disponíveis na posição: 2.",
+            "selo": "CONFIRMADO_OFICIAL",
+            "tipo": "RISCO"
+          },
+          {
+            "id": "X2",
+            "descricao": "Fadiga alta para o jogo: Renan Sá (volante).",
+            "selo": "CONFIRMADO_OFICIAL",
+            "tipo": "RISCO"
+          },
+          {
+            "id": "X3",
+            "descricao": "Confronto direto no seu ataque, pelo lado direito: Davi Rossi enfrenta Ivo Prado, que entra no lugar de Caio Lacerda.",
+            "selo": "NAO_CONFIRMADO",
+            "tipo": "VANTAGEM"
+          },
+          {
+            "id": "X4",
+            "descricao": "Adversário sofre como visitante: 1,80 gols por jogo em 5 jogos, acima da média geral dele na competição (1,20).",
+            "selo": "IMPRENSA",
+            "tipo": "VANTAGEM"
+          }
+        ]
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": [
+        {
+          "codigo": "CARTOES",
+          "paragrafos": [
+            {
+              "texto": "Caio Lacerda está suspenso e não joga.",
+              "citacoes": [
+                "C1"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "CRUZAMENTO",
+          "paragrafos": [
+            {
+              "texto": "Sem Marcos Lima, lesionado, restam 2 zagueiros disponíveis. Vale considerar a fadiga alta de Renan Sá ao montar a proteção da defesa.",
+              "citacoes": [
+                "X1",
+                "X2"
+              ]
+            },
+            {
+              "texto": "Ainda sem confirmação, Davi Rossi deve encontrar Ivo Prado, substituto do suspenso Caio Lacerda. O lado direito pode ser um ponto a explorar.",
+              "citacoes": [
+                "X3",
+                "C1"
+              ]
+            },
+            {
+              "texto": "Segundo mais de uma fonte da imprensa, o adversário sofre 1,80 gols por jogo fora, acima da média geral de 1,20.",
+              "citacoes": [
+                "X4"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "tentativas": 1,
+    "cita": [
+      "X1",
+      "X2",
+      "X3",
+      "X4"
+    ]
+  }
+}

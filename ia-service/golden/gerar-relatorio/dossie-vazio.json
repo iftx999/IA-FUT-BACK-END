@@ -1,0 +1,18 @@
+{
+  "id": "dossie-vazio",
+  "tarefa": "gerar-relatorio",
+  "descricao": "Nenhuma seção com dado: nada a redigir; o back-end escreve sem dado em todas.",
+  "entrada": {
+    "adversario": "Real Planalto",
+    "secoes": []
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": []
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "maxParagrafos": 0
+  }
+}

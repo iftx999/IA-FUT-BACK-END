@@ -1,0 +1,76 @@
+gf:
+  alertas:
+    whatsapp:
+      # Segredos de mentira: o provedor é o WhatsappProgramavel. Os testes chamam o despacho direto.
+      limite-diario: 5
+      intervalo: PT1H
+      nova-tentativa: PT0S
+      maximo-tentativas: 2
+      provedor:
+        numero-id: "1"
+        token: token-de-teste
+        segredo-do-app: segredo-de-teste
+        token-de-verificacao: verificacao-de-teste
+        chave-dos-dados: chave-de-teste-com-pelo-menos-32-caracteres
+  seguranca:
+    jwt:
+      segredo: segredo-de-teste-com-pelo-menos-32-caracteres
+  conectores:
+    rss:
+      # Os feeds dos testes vêm de um servidor local (ServidorDeFeeds).
+      hosts-liberados: 127.0.0.1
+      timeout: PT2S
+  importacao:
+    # O conector programável dos testes devolve o formato padrão.
+    conectores-formato-padrao: teste
+  eventos:
+    # Os testes chamam a republicação direto.
+    agendador:
+      ativo: false
+    republicar-apos: PT0S
+  extracao:
+    # Os testes chamam o extrator direto.
+    agendador:
+      ativo: false
+  adversario:
+    automatico:
+      # Os testes chamam o relatório automático direto.
+      agendador:
+        ativo: false
+    escalacao-provavel:
+      # Os testes chamam o monitor direto.
+      monitor:
+        ativo: false
+  fadiga:
+    # Os testes chamam o monitor direto.
+    monitor:
+      ativo: false
+  ingestao:
+    # Os testes chamam o ciclo de coleta direto.
+    agendador:
+      ativo: false
+    timeout: PT1S
+    republicar-apos: PT0S
+    nova-tentativa:
+      espera-inicial: PT0.01S
+      espera-maxima: PT0.05S
+    # O conector falso e o RSS (feeds locais do ServidorDeFeeds) são chamados por várias classes de teste
+    # na mesma JVM: o limite de produção (30/min) faria os testes esperarem a vaga de verdade. O limite
+    # em si é coberto pelo LimiteDeRequisicoesTest.
+    limites:
+      teste:
+        requisicoes: 100000
+        periodo: PT1M
+      rss:
+        requisicoes: 100000
+        periodo: PT1M
+spring:
+  mail:
+    # Só para ligar o canal de e-mail; host e porta reais vêm do Mailpit (TestcontainersConfiguration).
+    host: localhost
+  rabbitmq:
+    listener:
+      simple:
+        retry:
+          initial-interval: 50ms
+          max-interval: 100ms

@@ -1,0 +1,20 @@
+{
+  "competicao": { "id": "liga-71", "nome": "{{competicao}}", "temporada": {{temporada}} },
+  "partidas": [
+    {
+      "id": "jogo-2001", "rodada": 5, "dataHora": "{{dataDoJogo}}", "situacao": "{{situacao}}",
+      "mandante": { "id": "t-10", "nome": "{{clube}}" },
+      "visitante": { "id": "t-20", "nome": "{{rival}}" },
+      "placar": {{placar}},
+      "cartoes": []
+    },
+    {
+      "id": "jogo-2002", "rodada": 5, "dataHora": "{{inicio}}", "situacao": "ENCERRADA",
+      "mandante": { "id": "t-30", "nome": "{{x}}" },
+      "visitante": { "id": "t-40", "nome": "{{y}}" },
+      "placar": { "mandante": 3, "visitante": 0 },
+      "cartoes": []
+    }
+  ],
+  "classificacao": {{classificacao}}
+}

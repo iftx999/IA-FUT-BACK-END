@@ -1,0 +1,50 @@
+{
+  "id": "nomes-parecidos",
+  "tarefa": "extrair-fatos",
+  "descricao": "Dois atletas com nomes parecidos: cada um como o texto escreve, sem completar sobrenome.",
+  "entrada": {
+    "texto": "O zagueiro Silva é dúvida para o jogo de quarta-feira contra o Real Planalto. Ele sentiu dores no tornozelo no último treino. Já o lateral Silva Neto segue fora, cumprindo suspensão.",
+    "fonte": {
+      "nome": "Jornal do Teste",
+      "tipo": "IMPRENSA"
+    }
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": [
+        {
+          "tipo": "LESAO",
+          "atleta": "Silva",
+          "time": null,
+          "descricao": "Silva é dúvida por dores no tornozelo.",
+          "valor": null,
+          "trecho": "O zagueiro Silva é dúvida para o jogo de quarta-feira contra o Real Planalto.",
+          "certeza": "ESPECULADO"
+        },
+        {
+          "tipo": "SUSPENSAO",
+          "atleta": "Silva Neto",
+          "time": null,
+          "descricao": "Silva Neto cumpre suspensão.",
+          "valor": null,
+          "trecho": "o lateral Silva Neto segue fora, cumprindo suspensão",
+          "certeza": "AFIRMADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "fatos": [
+      {
+        "tipo": "LESAO",
+        "atletaExato": "Silva",
+        "certeza": "ESPECULADO"
+      },
+      {
+        "tipo": "SUSPENSAO",
+        "atletaExato": "Silva Neto"
+      }
+    ]
+  }
+}

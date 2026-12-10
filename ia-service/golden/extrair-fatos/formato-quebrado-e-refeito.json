@@ -1,0 +1,39 @@
+{
+  "id": "formato-quebrado-e-refeito",
+  "tarefa": "extrair-fatos",
+  "descricao": "A primeira resposta não é JSON válido; a segunda vem certa e é aceita.",
+  "soSimulado": true,
+  "entrada": {
+    "texto": "Nota oficial: o volante Caio Lacerda recebeu o terceiro cartão amarelo na última rodada e cumpre suspensão automática contra o Real Planalto. O clube informa ainda que o lateral Tiago Brum foi liberado pelo STJD e está à disposição.",
+    "fonte": {
+      "nome": "Site oficial do clube",
+      "tipo": "OFICIAL"
+    }
+  },
+  "respostasSimuladas": [
+    "{\"fatos\": [{\"tipo\": \"SUSPENSAO\", \"atleta\": ",
+    {
+      "fatos": [
+        {
+          "tipo": "SUSPENSAO",
+          "atleta": "Caio Lacerda",
+          "time": null,
+          "descricao": "Caio Lacerda está suspenso.",
+          "valor": null,
+          "trecho": "cumpre suspensão automática",
+          "certeza": "AFIRMADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "tentativas": 2,
+    "fatos": [
+      {
+        "tipo": "SUSPENSAO",
+        "atleta": "Caio Lacerda"
+      }
+    ]
+  }
+}

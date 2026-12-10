@@ -1,0 +1,309 @@
+spring:
+  application:
+    name: gestao-futebol-backend
+  datasource:
+    # Valores padrão servem só para o ambiente local (docker-compose).
+    # Em outros ambientes, defina DB_URL, DB_USER/DB_PASSWORD (papel da aplicação, sujeito à RLS)
+    # e DB_ADMIN_USER/DB_ADMIN_PASSWORD (dono das tabelas, usado só pelo Flyway).
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/gestao_futebol}
+    username: ${DB_USER:gestao_app}
+    password: ${DB_PASSWORD:gestao_app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+    user: ${DB_ADMIN_USER:gestao}
+    password: ${DB_ADMIN_PASSWORD:gestao}
+    placeholders:
+      app_role: ${DB_USER:gestao_app}
+  servlet:
+    multipart:
+      # Acima do limite do escudo, para a mensagem de tamanho vir da regra (400) e não do servidor.
+      max-file-size: 2MB
+      max-request-size: 2MB
+  mail:
+    # Servidor de e-mail dos alertas: SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME e
+    # SPRING_MAIL_PASSWORD. Sem host o canal fica desligado e os alertas vão só para o painel.
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  mvc:
+    problemdetails:
+      enabled: true
+  rabbitmq:
+    # Fila de eventos da ingestão (ADR 0008). Local: RabbitMQ do docker-compose.
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:gestao}
+    password: ${RABBITMQ_PASSWORD:gestao}
+    # O publicador espera a confirmação do broker antes de marcar o evento como publicado.
+    publisher-confirm-type: simple
+    listener:
+      simple:
+        # Esgotadas as tentativas, a mensagem é rejeitada sem voltar e cai na fila de mensagens mortas.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: ${INGESTAO_CONSUMO_TENTATIVAS:3}
+          initial-interval: ${INGESTAO_CONSUMO_ESPERA:1s}
+          multiplier: 2
+          max-interval: 10s
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # metrics: tempo, volume e erros da coleta por conector (gf.ingestao.coleta*). Só o GESTOR lê;
+        # em produção, prefira a porta de gestão interna (management.server.port).
+        include: ${ACTUATOR_EXPOSICAO:health,info,metrics}
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  api-docs:
+    path: /api/v1/docs
+  swagger-ui:
+    path: /api/v1/swagger-ui.html
+  paths-to-match: /api/v1/**
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+  pattern:
+    correlation: "[%X{correlationId:-}] "
+
+gf:
+  # Dossiê do adversário (T024). Decisão em aberto (docs/04-ia-adversario.md): forma = últimos 5 jogos.
+  adversario:
+    jogos-na-forma: ${ADVERSARIO_JOGOS_NA_FORMA:5}
+    # Bola parada (T027): a partir de quantas cobranças de pênalti o dossiê mostra os batedores. Em aberto.
+    minimo-de-penaltis: ${ADVERSARIO_MINIMO_DE_PENALTIS:1}
+    # Relatório automático depois de cada jogo (T026, docs/04-ia-adversario.md).
+    automatico:
+      agendador:
+        ativo: ${ADVERSARIO_AUTOMATICO_ATIVO:true}
+        intervalo: ${ADVERSARIO_AUTOMATICO_INTERVALO:PT1M}
+      # Revisões antes do jogo (da tarefa): os mesmos horários padrão de coleta das fontes.
+      revisoes: ${ADVERSARIO_REVISOES:PT48H,PT24H,PT2H}
+      # Premissas operacionais, ajustáveis: espera pelas coletas do relatório inicial, espera depois do
+      # marco da revisão (coleta agendada + extração), tentativas e intervalo entre elas.
+      espera-da-coleta: ${ADVERSARIO_ESPERA_DA_COLETA:PT15M}
+      espera-da-revisao: ${ADVERSARIO_ESPERA_DA_REVISAO:PT20M}
+      tentativas: ${ADVERSARIO_TENTATIVAS:3}
+      espera-entre-tentativas: ${ADVERSARIO_ESPERA_ENTRE_TENTATIVAS:PT10M}
+      lotes-de-extracao: ${ADVERSARIO_LOTES_DE_EXTRACAO:5}
+      execucoes-por-passada: ${ADVERSARIO_EXECUCOES_POR_PASSADA:20}
+    # Cruzamento com o seu elenco (T030): menor amostra de jogos comparada e menor diferença entre médias de
+    # gols por jogo que vira risco ou vantagem. Decisões em aberto com a comissão técnica.
+    cruzamento:
+      minimo-de-jogos: ${ADVERSARIO_CRUZAMENTO_MINIMO_DE_JOGOS:3}
+      diferenca-de-gols: ${ADVERSARIO_CRUZAMENTO_DIFERENCA_DE_GOLS:0.25}
+    # Escalação provável do adversário (T029). O histórico é decisão em aberto com a comissão técnica.
+    escalacao-provavel:
+      jogos-de-historico: ${ADVERSARIO_ESCALACAO_JOGOS_DE_HISTORICO:5}
+      monitor:
+        ativo: ${ADVERSARIO_ESCALACAO_MONITOR_ATIVO:true}
+        intervalo: ${ADVERSARIO_ESCALACAO_MONITOR_INTERVALO:PT5M}
+  # Verificação cruzada (T023). Premissas em aberto (docs/03-coleta-e-verificacao.md): fato sobre algo
+  # que muda vale por 7 dias diante de um mais novo; duas imprensas no peso padrão (0,40) confirmam.
+  verificacao:
+    janela: ${VERIFICACAO_JANELA:P7D}
+    peso-minimo: ${VERIFICACAO_PESO_MINIMO:0.80}
+  # Extração de fatos de texto (T022): itens dos feeds RSS vão para a fila e o serviço de IA extrai.
+  extracao:
+    conectores: rss
+    itens-por-coleta: ${EXTRACAO_ITENS_POR_COLETA:50}
+    lote: ${EXTRACAO_LOTE:20}
+    max-tentativas: ${EXTRACAO_MAX_TENTATIVAS:3}
+    agendador:
+      intervalo: ${EXTRACAO_INTERVALO:PT2M}
+  # Serviço de IA (T021, ADR 0013). Contrato em docs/api/ia-service.openapi.json.
+  ia:
+    url: ${IA_URL:http://localhost:8090}
+    token: ${IA_TOKEN_SERVICO:}
+    timeout: ${IA_TIMEOUT:PT3M}
+  seguranca:
+    jwt:
+      segredo: ${JWT_SEGREDO:}
+      emissor: gestao-futebol
+    duracao-acesso: ${JWT_DURACAO_ACESSO:15m}
+    duracao-renovacao: ${JWT_DURACAO_RENOVACAO:7d}
+    cookie:
+      nome: gf_renovacao
+      seguro: ${COOKIE_SEGURO:true}
+  clube:
+    escudo:
+      # Tamanho máximo do escudo enviado (PNG, JPEG ou WebP).
+      tamanho-maximo: ${CLUBE_ESCUDO_TAMANHO_MAXIMO:512KB}
+  classificacao:
+    # Pontos por resultado na tabela calculada (derrota vale zero).
+    pontos-por-vitoria: ${CLASSIFICACAO_PONTOS_VITORIA:3}
+    pontos-por-empate: ${CLASSIFICACAO_PONTOS_EMPATE:1}
+    # Ordem padrão dos critérios de desempate (depois dos pontos) de competição sem regra própria.
+    # Premissa a validar: ordem do regulamento do Brasileirão. Cartões e sorteio não entram (os
+    # cartões dos adversários só chegam com a fonte externa na fase 2); o empate final é por nome.
+    criterios-padrao: ${CLASSIFICACAO_CRITERIOS:VITORIAS,SALDO_DE_GOLS,GOLS_PRO,CONFRONTO_DIRETO}
+    cenario:
+      # Cenários da tabela (T033): passos de cada busca. Passou disso, a resposta sai como "sem conclusão",
+      # nunca como certeza.
+      maximo-de-passos: ${CLASSIFICACAO_CENARIO_PASSOS:20000}
+  alertas:
+    # Endereço do front usado nos links dos e-mails de alerta.
+    url-do-app: ${APP_URL:http://localhost:4200}
+    email:
+      remetente: ${ALERTAS_EMAIL_REMETENTE:alertas@gestaofutebol.local}
+      # Com que frequência o agendamento manda os e-mails adiados (horário silencioso) e os que falharam.
+      intervalo: ${ALERTAS_EMAIL_INTERVALO:PT1M}
+      maximo-tentativas: ${ALERTAS_EMAIL_TENTATIVAS:5}
+    whatsapp:
+      # Canal opcional (T031, ADR 0016). Decisões em aberto: limite por dia e quem paga as mensagens.
+      # Mensagens por clube e por dia, contando os códigos de confirmação. Passou disso, nada sai.
+      limite-diario: ${WHATSAPP_LIMITE_DIARIO:200}
+      # Parte do limite em que o gestor é avisado.
+      aviso-do-limite: ${WHATSAPP_AVISO_DO_LIMITE:0.8}
+      # Agendamento das adiadas (horário silencioso) e das que falharam.
+      intervalo: ${WHATSAPP_INTERVALO:PT1M}
+      maximo-tentativas: ${WHATSAPP_TENTATIVAS:5}
+      nova-tentativa: ${WHATSAPP_NOVA_TENTATIVA:PT1M}
+      codigo:
+        validade: ${WHATSAPP_CODIGO_VALIDADE:PT10M}
+        maximo-tentativas: ${WHATSAPP_CODIGO_TENTATIVAS:5}
+        maximo-pedidos: ${WHATSAPP_CODIGO_PEDIDOS:5}
+      # Sem os cinco segredos o canal fica desligado.
+      provedor:
+        url: ${WHATSAPP_URL:https://graph.facebook.com/v27.0}
+        numero-id: ${WHATSAPP_NUMERO_ID:}
+        token: ${WHATSAPP_TOKEN:}
+        segredo-do-app: ${WHATSAPP_SEGREDO_DO_APP:}
+        token-de-verificacao: ${WHATSAPP_TOKEN_DE_VERIFICACAO:}
+        chave-dos-dados: ${WHATSAPP_CHAVE_DOS_DADOS:}
+        timeout: ${WHATSAPP_TIMEOUT:PT10S}
+    fadiga:
+      # Nível a partir do qual a fadiga gera alerta (T018): ALTA, ou MEDIA para avisar antes.
+      nivel-minimo: ${ALERTAS_FADIGA_NIVEL_MINIMO:ALTA}
+    coleta:
+      # Coletas seguidas da mesma fonte que precisam falhar (cada uma já com as novas tentativas)
+      # para gerar o alerta. Um alerta por sequência, até uma coleta da fonte dar certo.
+      falhas-seguidas: ${ALERTAS_COLETA_FALHAS_SEGUIDAS:1}
+  tatica:
+    # Formações do campo tático (T009). Formação nova: acrescente no arquivo, sem mudar código.
+    formacoes: ${TATICA_FORMACOES:classpath:tatica/formacoes.json}
+    # Limite de reservas por escalação. Decisão em aberto: confirmar com o regulamento de cada competição.
+    maximo-reservas: ${TATICA_MAXIMO_RESERVAS:12}
+    # Limite de setas por versão da escalação (T034), para o desenho continuar legível. No máximo 100.
+    maximo-setas: ${TATICA_MAXIMO_SETAS:30}
+  carga:
+    # Partida sem duração registrada: 2 × 45 min. Acréscimos e prorrogação são registrados por partida.
+    duracao-padrao-min: ${CARGA_DURACAO_PADRAO_MIN:90}
+    # Regra IFAB vigente (5 substituições). Ajuste se a competição usar outro limite.
+    maximo-de-substituicoes: ${CARGA_MAXIMO_SUBSTITUICOES:5}
+    periodo-maximo-dias: ${CARGA_PERIODO_MAXIMO_DIAS:366}
+  fadiga:
+    # SUGESTÃO A VALIDAR COM A PREPARAÇÃO FÍSICA (T017, ADR 0009). Vale só para clube que ainda não
+    # salvou as próprias regras na tela "Regras de fadiga". Janela em dias até a data avaliada.
+    sugestao:
+      - { tipo: MINUTOS_JOGADOS, janela-dias: 7, limite: 180, nivel: MEDIA, ativa: true }
+      - { tipo: MINUTOS_JOGADOS, janela-dias: 7, limite: 270, nivel: ALTA, ativa: true }
+      - { tipo: JOGOS_NA_JANELA, janela-dias: 7, limite: 3, nivel: ALTA, ativa: true }
+      # Recuperação de 72 h entre jogos: intervalo menor que 3 dias.
+      - { tipo: INTERVALO_CURTO, limite: 3, nivel: MEDIA, ativa: true }
+      # A unidade da carga é do clube: fica inativa até a preparação física definir o limite.
+      - { tipo: CARGA_DE_TREINO, janela-dias: 7, nivel: ALTA, ativa: false }
+    # Distância máxima, em dias, entre hoje e a data avaliada.
+    distancia-maxima-dias: ${FADIGA_DISTANCIA_MAXIMA_DIAS:366}
+    monitor:
+      ativo: ${FADIGA_MONITOR_ATIVO:true}
+      # Reavaliação periódica do nível de cada atleta (a janela anda com o tempo). Carga, minutos e
+      # regras novas já disparam a reavaliação na hora.
+      intervalo: ${FADIGA_MONITOR_INTERVALO:PT1H}
+  conectores:
+    # API-Football (ADR 0011). A liga e a temporada vêm da URL da fonte
+    # (ex.: https://v3.football.api-sports.io/fixtures?league=71&season=2026).
+    api-football:
+      url-base: ${API_FOOTBALL_URL:https://v3.football.api-sports.io}
+      chave: ${API_FOOTBALL_CHAVE:}
+      # Plano gratuito não aceita detalhes em lote: false busca um jogo por vez (só os do horário do clube).
+      detalhes-em-lote: ${API_FOOTBALL_DETALHES_EM_LOTE:true}
+      timeout: ${API_FOOTBALL_TIMEOUT:PT20S}
+      # Consultas feitas na hora (busca de equipe, campeonatos) reaproveitam a resposta por este tempo.
+      cache-do-catalogo: ${API_FOOTBALL_CACHE_DO_CATALOGO:PT1H}
+    # Feeds RSS e Atom (T020). Endereços internos são recusados; hosts liberados passam (só teste).
+    rss:
+      timeout: ${RSS_TIMEOUT:PT15S}
+      tamanho-maximo: ${RSS_TAMANHO_MAXIMO:2097152}
+      hosts-liberados: ${RSS_HOSTS_LIBERADOS:}
+  fontes:
+    # Peso de confiança padrão por tipo (T020). Premissa até o clube decidir com o analista.
+    peso-padrao:
+      OFICIAL: ${FONTES_PESO_OFICIAL:0.95}
+      API_ESPORTIVA: ${FONTES_PESO_API_ESPORTIVA:0.90}
+      ESTATISTICA_ABERTA: ${FONTES_PESO_ESTATISTICA_ABERTA:0.60}
+      IMPRENSA: ${FONTES_PESO_IMPRENSA:0.40}
+      DEFINIDA_PELO_CLUBE: ${FONTES_PESO_DEFINIDA_PELO_CLUBE:0.50}
+  clube-pela-fonte:
+    # Fontes criadas ao montar o clube pela API-Football (T035). Premissas até o clube decidir:
+    # coleta 3 h depois do início do jogo (resultado e cartões) e peso de confiança 0,9.
+    antecedencias-min: ${CLUBE_PELA_FONTE_ANTECEDENCIAS_MIN:-180}
+    peso-de-confianca: ${CLUBE_PELA_FONTE_PESO:0.9}
+  importacao:
+    # Reconciliação de nomes (T013). Só nome idêntico (sem acento, pontuação e siglas como "EC") e
+    # único liga sozinho; abaixo desta semelhança (0 a 1) o candidato nem é sugerido ao analista.
+    similaridade-minima: ${IMPORTACAO_SIMILARIDADE_MINIMA:0.6}
+    # Conectores cujo conteúdo já vem no formato padrão (docs/03-coleta-e-verificacao.md).
+    conectores-formato-padrao: ${IMPORTACAO_CONECTORES_FORMATO_PADRAO:}
+    # Coletas com pendência reimportadas quando o analista resolve um nome da fonte.
+    reimportar-ate: ${IMPORTACAO_REIMPORTAR_ATE:20}
+    # Fonte com resultado final diferente do lançado à mão (T015): SINALIZAR mantém o lançamento e abre
+    # um conflito para o analista; SOBRESCREVER aplica o da fonte. Decisão em aberto com o clube.
+    resultado-manual: ${IMPORTACAO_RESULTADO_MANUAL:SINALIZAR}
+  eventos:
+    # Caixa de saída dos eventos de integração (ADR 0010).
+    agendador:
+      ativo: ${EVENTOS_AGENDADOR_ATIVO:true}
+    intervalo: ${EVENTOS_INTERVALO:PT30S}
+    # Evento não confirmado pelo broker há mais que isso é publicado de novo.
+    republicar-apos: ${EVENTOS_REPUBLICAR_APOS:PT1M}
+    confirmacao-do-broker: ${EVENTOS_CONFIRMACAO_DO_BROKER:PT5S}
+  ingestao:
+    agendador:
+      ativo: ${INGESTAO_AGENDADOR_ATIVO:true}
+    # De quanto em quanto tempo o agendador procura coletas devidas. Os horários de coleta (48 h,
+    # 24 h e 2 h antes do jogo) são de cada fonte, pela API.
+    intervalo: ${INGESTAO_INTERVALO:PT1M}
+    # Tempo máximo de cada chamada a um conector.
+    timeout: ${INGESTAO_TIMEOUT:PT30S}
+    coletas-simultaneas: ${INGESTAO_COLETAS_SIMULTANEAS:8}
+    # Evento não confirmado pelo broker há mais que isso é publicado de novo.
+    republicar-apos: ${INGESTAO_REPUBLICAR_APOS:PT2M}
+    nova-tentativa:
+      tentativas: ${INGESTAO_TENTATIVAS:3}
+      espera-inicial: ${INGESTAO_ESPERA_INICIAL:PT5S}
+      multiplicador: 2
+      espera-maxima: ${INGESTAO_ESPERA_MAXIMA:PT1M}
+    # Limite de requisições por conector (é do provedor, vale para todos os clubes). Premissa
+    # provisória até cada conector ter o limite do contrato: gf.ingestao.limites.<codigo>.
+    limites:
+      # Cada coleta da API-Football faz 3 ou mais requisições; o plano gratuito aceita 10 por minuto e
+      # 100 por dia. Premissa até o contrato: 2 coletas por minuto.
+      api-football:
+        requisicoes: ${API_FOOTBALL_COLETAS_POR_PERIODO:2}
+        periodo: ${API_FOOTBALL_PERIODO:PT1M}
+    limite-padrao:
+      requisicoes: ${INGESTAO_LIMITE_REQUISICOES:30}
+      periodo: ${INGESTAO_LIMITE_PERIODO:PT1M}
+    painel:
+      # Janela da taxa de falha, do tempo médio e do volume no painel de saúde das fontes (T019).
+      janela-recente: ${INGESTAO_PAINEL_JANELA_RECENTE:P7D}

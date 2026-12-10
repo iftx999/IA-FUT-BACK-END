@@ -1,0 +1,50 @@
+{
+  "id": "mudanca-tatica-e-escalacao",
+  "tarefa": "extrair-fatos",
+  "descricao": "Declaração do técnico sobre mudança de esquema e provável escalação com formação.",
+  "entrada": {
+    "texto": "Depois da derrota, o técnico do Real Planalto avisou que vai abandonar o 4-3-3: \"Vamos jogar com três zagueiros a partir de domingo\". O provável time tem Lucas; Bruno, Tiago e Henrique; Vitor, Caio, Mateus e Dudu; Pedro e André.",
+    "fonte": {
+      "nome": "Jornal do Teste",
+      "tipo": "IMPRENSA"
+    },
+    "timeAlvo": "Real Planalto"
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": [
+        {
+          "tipo": "MUDANCA_TATICA",
+          "atleta": null,
+          "time": "Real Planalto",
+          "descricao": "Técnico vai trocar o 4-3-3 por três zagueiros.",
+          "valor": "de 4-3-3 para três zagueiros",
+          "trecho": "Vamos jogar com três zagueiros a partir de domingo",
+          "certeza": "AFIRMADO"
+        },
+        {
+          "tipo": "PROVAVEL_ESCALACAO",
+          "atleta": null,
+          "time": "Real Planalto",
+          "descricao": "Provável time com três zagueiros.",
+          "valor": "Lucas; Bruno, Tiago e Henrique; Vitor, Caio, Mateus e Dudu; Pedro e André",
+          "trecho": "O provável time tem Lucas; Bruno, Tiago e Henrique; Vitor, Caio, Mateus e Dudu; Pedro e André.",
+          "certeza": "ESPECULADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "fatos": [
+      {
+        "tipo": "MUDANCA_TATICA",
+        "time": "Real Planalto"
+      },
+      {
+        "tipo": "PROVAVEL_ESCALACAO",
+        "time": "Real Planalto"
+      }
+    ]
+  }
+}

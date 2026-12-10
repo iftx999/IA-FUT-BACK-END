@@ -1,0 +1,52 @@
+{
+  "id": "lesao-e-retorno",
+  "tarefa": "extrair-fatos",
+  "descricao": "Notícia com um desfalque afirmado e um retorno especulado.",
+  "entrada": {
+    "texto": "O Atlético Serrano não terá o meia Diego Valença no clássico de domingo. O jogador sentiu uma lesão muscular na coxa direita no treino desta quinta-feira e foi vetado pelo departamento médico. Em compensação, o atacante Paulo Henrique deve voltar ao time depois de cumprir suspensão.",
+    "fonte": {
+      "nome": "Jornal do Teste",
+      "tipo": "IMPRENSA"
+    },
+    "timeAlvo": "Atlético Serrano"
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": [
+        {
+          "tipo": "LESAO",
+          "atleta": "Diego Valença",
+          "time": "Atlético Serrano",
+          "descricao": "Diego Valença está vetado para o clássico por lesão muscular.",
+          "valor": null,
+          "trecho": "foi vetado pelo departamento médico",
+          "certeza": "AFIRMADO"
+        },
+        {
+          "tipo": "RETORNO",
+          "atleta": "Paulo Henrique",
+          "time": "Atlético Serrano",
+          "descricao": "Paulo Henrique deve voltar após cumprir suspensão.",
+          "valor": null,
+          "trecho": "o atacante Paulo Henrique deve voltar ao time depois de cumprir suspensão",
+          "certeza": "ESPECULADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "fatos": [
+      {
+        "tipo": "LESAO",
+        "atleta": "Diego Valença",
+        "certeza": "AFIRMADO"
+      },
+      {
+        "tipo": "RETORNO",
+        "atleta": "Paulo Henrique",
+        "certeza": "ESPECULADO"
+      }
+    ]
+  }
+}

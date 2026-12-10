@@ -1,0 +1,294 @@
+{
+  "id": "numero-inventado-e-rejeitado",
+  "tarefa": "gerar-relatorio",
+  "descricao": "O modelo insiste num número que não está no item citado: o relatório é rejeitado e não é publicado.",
+  "soSimulado": true,
+  "entrada": {
+    "adversario": "Atlético Serrano",
+    "partida": "Rodada 20 · domingo, 14 de junho, 16:00 · em casa",
+    "secoes": [
+      {
+        "codigo": "CARTOES",
+        "titulo": "Cartões",
+        "itens": [
+          {
+            "id": "a1",
+            "descricao": "Adversário: Caio Lacerda (volante) suspenso para esta partida.",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "c1",
+            "descricao": "Seu time: Renan Sá está pendurado (mais um amarelo e cumpre suspensão).",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "a2",
+            "descricao": "Adversário: pendurados sem dado (as fontes do clube não entregam os cartões dos jogadores do adversário).",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      },
+      {
+        "codigo": "LESOES",
+        "titulo": "Lesões",
+        "itens": [
+          {
+            "id": "a3",
+            "descricao": "Adversário: Diego Valença está lesionado.",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "a4",
+            "descricao": "Adversário: Paulo Henrique voltou a ficar disponível.",
+            "selo": "NAO_CONFIRMADO"
+          }
+        ]
+      },
+      {
+        "codigo": "ESCALACAO",
+        "titulo": "Possível escalação",
+        "itens": [
+          {
+            "id": "m5",
+            "descricao": "Formação mais citada pelas fontes: 4-3-3 (3 citações). Variações: 4-2-3-1 (1 citação).",
+            "selo": "IMPRENSA"
+          },
+          {
+            "id": "a5",
+            "descricao": "Imprensa: o técnico deve repetir o 4-3-3 com Paulo Henrique no ataque.",
+            "selo": "NAO_CONFIRMADO"
+          }
+        ]
+      },
+      {
+        "codigo": "COMO_JOGA",
+        "titulo": "Como joga",
+        "itens": [
+          {
+            "id": "m1",
+            "descricao": "Últimos 5 jogos: V 2x0 Vila Nova (casa), E 1x1 Cruzeiro do Sul (fora), D 0x2 Real Planalto (fora), V 3x1 União (casa), D 0x1 Atlético Norte (fora).",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "m2",
+            "descricao": "Na competição: 19 jogos, 9 vitórias, 5 empates e 5 derrotas; 25 gols pró (1,32 por jogo) e 17 contra (0,89 por jogo).",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "m3",
+            "descricao": "Como mandante: 10 jogos, 7 vitórias, 2 empates e 1 derrota; 18 gols pró (1,80 por jogo) e 6 contra (0,60 por jogo).",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "m4",
+            "descricao": "Como visitante: 9 jogos, 2 vitórias, 3 empates e 4 derrotas; 7 gols pró (0,78 por jogo) e 11 contra (1,22 por jogo).",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      },
+      {
+        "codigo": "CRUZAMENTO",
+        "titulo": "Cruzamento com o seu time",
+        "itens": [
+          {
+            "id": "c2",
+            "descricao": "Seu time: Marcos Lima está lesionado.",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "c3",
+            "descricao": "Seu time: Renan Sá está pendurado (mais um amarelo e cumpre suspensão).",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": [
+        {
+          "codigo": "CARTOES",
+          "paragrafos": [
+            {
+              "texto": "O volante Caio Lacerda está suspenso e tem 4 amarelos.",
+              "citacoes": [
+                "a1"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "LESOES",
+          "paragrafos": [
+            {
+              "texto": "Diego Valença está lesionado, segundo informação oficial.",
+              "citacoes": [
+                "a3"
+              ]
+            },
+            {
+              "texto": "Segundo a imprensa, ainda sem confirmação, Paulo Henrique voltou a ficar disponível.",
+              "citacoes": [
+                "a4"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "ESCALACAO",
+          "paragrafos": [
+            {
+              "texto": "O 4-3-3 é a formação mais citada (3 citações), com o 4-2-3-1 como variação (1 citação).",
+              "citacoes": [
+                "m5"
+              ]
+            },
+            {
+              "texto": "Segundo a imprensa, ainda sem confirmação, Paulo Henrique deve jogar no ataque.",
+              "citacoes": [
+                "a5"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "COMO_JOGA",
+          "paragrafos": [
+            {
+              "texto": "O adversário é forte em casa: 7 vitórias em 10 jogos e só 6 gols sofridos.",
+              "citacoes": [
+                "m3"
+              ]
+            },
+            {
+              "texto": "Fora de casa cai de rendimento: 2 vitórias em 9 jogos e 1,22 gol sofrido por jogo, contra 0,60 em casa.",
+              "citacoes": [
+                "m3",
+                "m4"
+              ]
+            },
+            {
+              "texto": "Nos últimos 5 jogos, perdeu os dois mais recentes fora de casa.",
+              "citacoes": [
+                "m1"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "CRUZAMENTO",
+          "paragrafos": [
+            {
+              "texto": "Seu time não terá Marcos Lima, que está lesionado.",
+              "citacoes": [
+                "c2"
+              ]
+            },
+            {
+              "texto": "Renan Sá entra pendurado; o adversário não tem dado de pendurados.",
+              "citacoes": [
+                "c3",
+                "a2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "secoes": [
+        {
+          "codigo": "CARTOES",
+          "paragrafos": [
+            {
+              "texto": "O volante Caio Lacerda está suspenso e tem 4 amarelos.",
+              "citacoes": [
+                "a1"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "LESOES",
+          "paragrafos": [
+            {
+              "texto": "Diego Valença está lesionado, segundo informação oficial.",
+              "citacoes": [
+                "a3"
+              ]
+            },
+            {
+              "texto": "Segundo a imprensa, ainda sem confirmação, Paulo Henrique voltou a ficar disponível.",
+              "citacoes": [
+                "a4"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "ESCALACAO",
+          "paragrafos": [
+            {
+              "texto": "O 4-3-3 é a formação mais citada (3 citações), com o 4-2-3-1 como variação (1 citação).",
+              "citacoes": [
+                "m5"
+              ]
+            },
+            {
+              "texto": "Segundo a imprensa, ainda sem confirmação, Paulo Henrique deve jogar no ataque.",
+              "citacoes": [
+                "a5"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "COMO_JOGA",
+          "paragrafos": [
+            {
+              "texto": "O adversário é forte em casa: 7 vitórias em 10 jogos e só 6 gols sofridos.",
+              "citacoes": [
+                "m3"
+              ]
+            },
+            {
+              "texto": "Fora de casa cai de rendimento: 2 vitórias em 9 jogos e 1,22 gol sofrido por jogo, contra 0,60 em casa.",
+              "citacoes": [
+                "m3",
+                "m4"
+              ]
+            },
+            {
+              "texto": "Nos últimos 5 jogos, perdeu os dois mais recentes fora de casa.",
+              "citacoes": [
+                "m1"
+              ]
+            }
+          ]
+        },
+        {
+          "codigo": "CRUZAMENTO",
+          "paragrafos": [
+            {
+              "texto": "Seu time não terá Marcos Lima, que está lesionado.",
+              "citacoes": [
+                "c2"
+              ]
+            },
+            {
+              "texto": "Renan Sá entra pendurado; o adversário não tem dado de pendurados.",
+              "citacoes": [
+                "c3",
+                "a2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "rejeitada"
+  }
+}

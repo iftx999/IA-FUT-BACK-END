@@ -1,0 +1,30 @@
+{
+  "descricao": "Turno e returno entre 4 times (6 rodadas, 12 jogos). Alvorada e Cruzeiro do Vale empatam em pontos e vitórias: o saldo põe o Alvorada na frente; o confronto direto, o Cruzeiro do Vale.",
+  "times": ["Alvorada", "Bandeirantes", "Cruzeiro do Vale", "Dragões"],
+  "jogos": [
+    {"rodada": 1, "mandante": "Alvorada", "visitante": "Bandeirantes", "placar": [2, 0]},
+    {"rodada": 1, "mandante": "Cruzeiro do Vale", "visitante": "Dragões", "placar": [1, 1]},
+    {"rodada": 2, "mandante": "Alvorada", "visitante": "Cruzeiro do Vale", "placar": [0, 1]},
+    {"rodada": 2, "mandante": "Bandeirantes", "visitante": "Dragões", "placar": [3, 0]},
+    {"rodada": 3, "mandante": "Alvorada", "visitante": "Dragões", "placar": [1, 1]},
+    {"rodada": 3, "mandante": "Bandeirantes", "visitante": "Cruzeiro do Vale", "placar": [2, 2]},
+    {"rodada": 4, "mandante": "Bandeirantes", "visitante": "Alvorada", "placar": [1, 1]},
+    {"rodada": 4, "mandante": "Dragões", "visitante": "Cruzeiro do Vale", "placar": [0, 2]},
+    {"rodada": 5, "mandante": "Cruzeiro do Vale", "visitante": "Alvorada", "placar": [0, 0]},
+    {"rodada": 5, "mandante": "Dragões", "visitante": "Bandeirantes", "placar": [1, 0]},
+    {"rodada": 6, "mandante": "Dragões", "visitante": "Alvorada", "placar": [0, 3]},
+    {"rodada": 6, "mandante": "Cruzeiro do Vale", "visitante": "Bandeirantes", "placar": [1, 2]}
+  ],
+  "esperado": {
+    "geral": [
+      {"time": "Alvorada", "pontos": 9, "jogos": 6, "vitorias": 2, "empates": 3, "derrotas": 1, "golsPro": 7, "golsContra": 3, "ultimos": "VEEED"},
+      {"time": "Cruzeiro do Vale", "pontos": 9, "jogos": 6, "vitorias": 2, "empates": 3, "derrotas": 1, "golsPro": 7, "golsContra": 5, "ultimos": "DEVEV"},
+      {"time": "Bandeirantes", "pontos": 8, "jogos": 6, "vitorias": 2, "empates": 2, "derrotas": 2, "golsPro": 8, "golsContra": 7, "ultimos": "VDEEV"},
+      {"time": "Dragões", "pontos": 5, "jogos": 6, "vitorias": 1, "empates": 2, "derrotas": 3, "golsPro": 3, "golsContra": 10, "ultimos": "DVDED"}
+    ],
+    "confrontoDiretoPrimeiro": ["Cruzeiro do Vale", "Alvorada", "Bandeirantes", "Dragões"],
+    "mandante": [["Bandeirantes", 5], ["Alvorada", 4], ["Dragões", 3], ["Cruzeiro do Vale", 2]],
+    "visitante": [["Cruzeiro do Vale", 7], ["Alvorada", 5], ["Bandeirantes", 3], ["Dragões", 2]],
+    "ateRodada2": [["Cruzeiro do Vale", 4], ["Bandeirantes", 3], ["Alvorada", 3], ["Dragões", 1]]
+  }
+}

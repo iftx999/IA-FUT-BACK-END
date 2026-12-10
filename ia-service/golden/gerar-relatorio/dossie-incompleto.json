@@ -1,0 +1,52 @@
+{
+  "id": "dossie-incompleto",
+  "tarefa": "gerar-relatorio",
+  "descricao": "Início de campeonato: só duas partidas e nada das fontes sobre jogadores; o resto é sem dado no back-end.",
+  "entrada": {
+    "adversario": "Real Planalto",
+    "partida": "Rodada 3",
+    "secoes": [
+      {
+        "codigo": "COMO_JOGA",
+        "titulo": "Como joga",
+        "itens": [
+          {
+            "id": "m1",
+            "descricao": "Últimos 2 jogos: V 1x0 União (casa), E 0x0 Vila Nova (fora).",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "m2",
+            "descricao": "Na competição: 2 jogos, 1 vitória, 1 empate e 0 derrotas; 1 gol pró (0,50 por jogo) e 0 contra (0,00 por jogo).",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": [
+        {
+          "codigo": "COMO_JOGA",
+          "paragrafos": [
+            {
+              "texto": "Com só 2 jogos, o adversário ainda não sofreu gol: 1 vitória e 1 empate.",
+              "citacoes": [
+                "m1",
+                "m2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "cita": [
+      "m2"
+    ],
+    "maxParagrafos": 2
+  }
+}

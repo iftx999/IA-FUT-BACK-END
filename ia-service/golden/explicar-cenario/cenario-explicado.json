@@ -1,0 +1,58 @@
+{
+  "id": "cenario-explicado",
+  "tarefa": "explicar-cenario",
+  "descricao": "Cenário completo: explica a meta em aberto e a já garantida, com números do cálculo.",
+  "soSimulado": false,
+  "entrada": {
+    "time": "Alvorada",
+    "competicao": "Liga 2026",
+    "itens": [
+      {
+        "id": "c1",
+        "descricao": "Alvorada está em 5º lugar, com 30 pontos e 4 jogos por fazer. Pode chegar a no máximo 42 pontos."
+      },
+      {
+        "id": "c2",
+        "descricao": "Posição final: do 2º ao 9º lugar."
+      },
+      {
+        "id": "m1",
+        "descricao": "Terminar na zona Libertadores ou acima (até o 4º lugar): ainda possível. Com 40 pontos ou mais, fica garantido. Com menos de 35 pontos, fica impossível."
+      },
+      {
+        "id": "m2",
+        "descricao": "Ficar fora da zona Rebaixamento (até o 16º lugar): já garantido."
+      },
+      {
+        "id": "j1",
+        "descricao": "Se vencer o próximo jogo, contra Dragões: fica com 33 pontos. Posição final: do 2º ao 8º lugar. Terminar na zona Libertadores ou acima (até o 4º lugar): ainda possível."
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "paragrafos": [
+        {
+          "texto": "O Alvorada está em 5º lugar, com 30 pontos, e ainda tem 4 jogos.",
+          "citacoes": [
+            "c1"
+          ]
+        },
+        {
+          "texto": "A zona Libertadores ainda é possível: com 40 pontos ou mais, a vaga fica garantida. A permanência já está garantida.",
+          "citacoes": [
+            "m1",
+            "m2"
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "cita": [
+      "m1"
+    ],
+    "maxParagrafos": 6
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "bola-parada-com-penaltis",
+  "tarefa": "gerar-relatorio",
+  "descricao": "T027: pênaltis com números do dossiê; falta e escanteio ficam sem dado no back-end e não vêm na seção.",
+  "entrada": {
+    "adversario": "Real Planalto",
+    "partida": "Rodada 20",
+    "secoes": [
+      {
+        "codigo": "BOLA_PARADA",
+        "titulo": "Bola parada",
+        "itens": [
+          {
+            "id": "B1",
+            "descricao": "Pênaltis do adversário na competição: 3 cobranças, 2 convertidas.",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "B2",
+            "descricao": "Cobrador principal de pênalti: Renato Costa, 2 cobranças e 2 convertidas.",
+            "selo": "CONFIRMADO_OFICIAL"
+          },
+          {
+            "id": "B3",
+            "descricao": "Também cobrou pênalti: Diego Lima, 1 cobrança e 0 convertidas.",
+            "selo": "CONFIRMADO_OFICIAL"
+          }
+        ]
+      }
+    ]
+  },
+  "respostasSimuladas": [
+    {
+      "secoes": [
+        {
+          "codigo": "BOLA_PARADA",
+          "paragrafos": [
+            {
+              "texto": "O adversário cobrou 3 pênaltis na competição e converteu 2.",
+              "citacoes": [
+                "B1"
+              ]
+            },
+            {
+              "texto": "Renato Costa é o cobrador principal: 2 cobranças, 2 convertidas. Diego Lima cobrou 1 e não converteu.",
+              "citacoes": [
+                "B2",
+                "B3"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "cita": [
+      "B1",
+      "B2"
+    ],
+    "maxParagrafos": 4
+  }
+}

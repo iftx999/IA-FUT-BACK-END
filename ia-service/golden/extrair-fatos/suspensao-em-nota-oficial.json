@@ -1,0 +1,50 @@
+{
+  "id": "suspensao-em-nota-oficial",
+  "tarefa": "extrair-fatos",
+  "descricao": "Nota oficial com uma suspensão e um retorno afirmados.",
+  "entrada": {
+    "texto": "Nota oficial: o volante Caio Lacerda recebeu o terceiro cartão amarelo na última rodada e cumpre suspensão automática contra o Real Planalto. O clube informa ainda que o lateral Tiago Brum foi liberado pelo STJD e está à disposição.",
+    "fonte": {
+      "nome": "Site oficial do clube",
+      "tipo": "OFICIAL"
+    }
+  },
+  "respostasSimuladas": [
+    {
+      "fatos": [
+        {
+          "tipo": "SUSPENSAO",
+          "atleta": "Caio Lacerda",
+          "time": null,
+          "descricao": "Caio Lacerda cumpre suspensão automática pelo terceiro amarelo.",
+          "valor": null,
+          "trecho": "cumpre suspensão automática contra o Real Planalto",
+          "certeza": "AFIRMADO"
+        },
+        {
+          "tipo": "RETORNO",
+          "atleta": "Tiago Brum",
+          "time": null,
+          "descricao": "Tiago Brum foi liberado pelo STJD e está à disposição.",
+          "valor": null,
+          "trecho": "o lateral Tiago Brum foi liberado pelo STJD e está à disposição",
+          "certeza": "AFIRMADO"
+        }
+      ]
+    }
+  ],
+  "espera": {
+    "resultado": "aceita",
+    "fatos": [
+      {
+        "tipo": "SUSPENSAO",
+        "atleta": "Caio Lacerda",
+        "certeza": "AFIRMADO"
+      },
+      {
+        "tipo": "RETORNO",
+        "atleta": "Tiago Brum"
+      }
+    ]
+  }
+}

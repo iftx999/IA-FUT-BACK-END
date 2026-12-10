@@ -1,0 +1,66 @@
+# Ambiente local. Credenciais vêm do arquivo .env (copie de .env.example).
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: gestao-futebol-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gestao_futebol}
+      # Papel administrador: dono das tabelas, usado só pelas migrações (Flyway).
+      POSTGRES_USER: ${DB_ADMIN_USER:-gestao}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-gestao}
+      # Papel da aplicação, criado por infra/postgres/01-papel-aplicacao.sh. Sujeito à RLS.
+      DB_APP_USER: ${DB_USER:-gestao_app}
+      DB_APP_PASSWORD: ${DB_PASSWORD:-gestao_app}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Servidor de e-mail de desenvolvimento: recebe os e-mails de alerta (SMTP na 1025) e mostra em
+  # http://localhost:8025. Nada sai para a internet.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: gestao-futebol-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # Fila de eventos da ingestão (ADR 0008). Painel de gestão em http://localhost:15672.
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    container_name: gestao-futebol-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gestao}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-gestao}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Serviço de IA (T021). Sem IA_PROVEDOR=anthropic, usa o LLM simulado e não chama rede nenhuma.
+  ia-service:
+    build: ./ia-service
+    container_name: gestao-futebol-ia
+    environment:
+      IA_TOKEN_SERVICO: ${IA_TOKEN_SERVICO:-token-local-da-ia}
+      IA_PROVEDOR: ${IA_PROVEDOR:-simulado}
+      IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "${IA_PORT:-8090}:8090"
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

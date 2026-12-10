@@ -1,0 +1,30 @@
+{
+  "competicao": { "id": "liga-71", "nome": "{{competicao}}", "temporada": {{temporada}} },
+  "partidas": [
+    {
+      "id": "jogo-1001", "rodada": 12, "dataHora": "{{passado}}", "situacao": "ENCERRADA",
+      "mandante": { "id": "t-10", "nome": "{{clube}} EC" },
+      "visitante": { "id": "t-20", "nome": "{{rival}}" },
+      "placar": { "mandante": 2, "visitante": 1 },
+      "cartoes": [
+        { "id": "c-1", "atleta": { "id": "p-1", "nome": "Joao  Pedro" }, "time": "t-10", "tipo": "AMARELO", "minuto": 33 },
+        { "id": "c-2", "atleta": { "id": "p-2", "nome": "Gabriel Souza" }, "time": "t-10", "tipo": "AMARELO", "minuto": 61 },
+        { "id": "c-3", "atleta": { "id": "p-9", "nome": "Fulano Adversário" }, "time": "t-20", "tipo": "VERMELHO", "minuto": 80 }
+      ]
+    },
+    {
+      "id": "jogo-1002", "rodada": 12, "dataHora": "{{passado}}", "situacao": "ENCERRADA",
+      "mandante": { "id": "t-30", "nome": "{{terceiro}}" },
+      "visitante": { "id": "t-40", "nome": "{{parecido}}" },
+      "placar": { "mandante": 0, "visitante": 0 },
+      "cartoes": []
+    },
+    {
+      "id": "jogo-1003", "rodada": 13, "dataHora": "{{futuro}}", "situacao": "AGENDADA",
+      "mandante": { "id": "t-20", "nome": "{{rival}}" },
+      "visitante": { "id": "t-10", "nome": "{{clube}} EC" },
+      "placar": null,
+      "cartoes": []
+    }
+  ]
+}
