@@ -21,6 +21,7 @@ public class AutenticacaoServico {
     private final CodificadorDeSenha codificador;
     private final EmissorDeTokenAcesso emissor;
     private final PoliticaDeSessao politica;
+    private final ControleDeTentativas tentativas;
     private final Clock relogio;
 
     public AutenticacaoServico(
@@ -29,27 +30,38 @@ public class AutenticacaoServico {
             CodificadorDeSenha codificador,
             EmissorDeTokenAcesso emissor,
             PoliticaDeSessao politica,
+            ControleDeTentativas tentativas,
             Clock relogio) {
         this.usuarios = usuarios;
         this.tokens = tokens;
         this.codificador = codificador;
         this.emissor = emissor;
         this.politica = politica;
+        this.tentativas = tentativas;
         this.relogio = relogio;
     }
 
-    @Transactional
+    /**
+     * Login. Cada recusa conta para o limite do e-mail digitado, exista ou não.
+     *
+     * @throws MuitasTentativasException se o e-mail passou do limite, mesmo com a senha certa
+     */
+    @Transactional(noRollbackFor = CredenciaisInvalidasException.class)
     public SessaoEmitida entrar(String email, String senha) {
+        tentativas.conferirSenha(email);
         Optional<Usuario> encontrado = usuarios.paraAutenticacaoPorEmail(Usuario.normalizarEmail(email));
         if (encontrado.isEmpty()) {
             codificador.simularVerificacao(senha);
+            tentativas.senhaErrada(email);
             throw new CredenciaisInvalidasException();
         }
         Usuario usuario = encontrado.get();
         boolean senhaConfere = codificador.confere(senha, usuario.senhaHash());
         if (!senhaConfere || !usuario.ativo()) {
+            tentativas.senhaErrada(email);
             throw new CredenciaisInvalidasException();
         }
+        tentativas.senhaCerta(email);
         return emitirSessao(usuario, relogio.instant());
     }
 

@@ -1,10 +1,10 @@
 package br.com.gestaofutebol.alertas.aplicacao;
 
-import br.com.gestaofutebol.alertas.dominio.CanalEmail;
 import br.com.gestaofutebol.alertas.dominio.Notificacao;
 import br.com.gestaofutebol.alertas.dominio.Notificacoes;
 import br.com.gestaofutebol.alertas.dominio.Prioridade;
 import br.com.gestaofutebol.alertas.dominio.TipoAlerta;
+import br.com.gestaofutebol.compartilhado.aplicacao.CanalEmail;
 import br.com.gestaofutebol.compartilhado.aplicacao.ContextoDeClube;
 import br.com.gestaofutebol.identidade.dominio.Usuario;
 import br.com.gestaofutebol.identidade.dominio.Usuarios;

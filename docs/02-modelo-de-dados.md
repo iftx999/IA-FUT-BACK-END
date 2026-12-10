@@ -7,7 +7,7 @@ Todas as tabelas de negócio têm `clube_id` (exceto as globais marcadas) e colu
 | Grupo | Entidade | Campos principais | Relações |
 |---|---|---|---|
 | Base | Clube (tenant) | nome, série, cor primária, cor secundária, escudo | Tem usuários, atletas |
-| Base | Usuário | nome, e-mail, perfil, senha (hash) | Pertence a um clube |
+| Base | Usuário | nome, e-mail, perfil, senha (hash), situação (convidado, ativo, sem acesso) | Pertence a um clube |
 | Base | Time (global) | nome, sigla | Clubes e adversários são times |
 | Elenco | Atleta | nome, posição, status, data de nascimento | Tem contrato, cartões, lesões |
 | Elenco | Contrato | início, fim | Atleta |

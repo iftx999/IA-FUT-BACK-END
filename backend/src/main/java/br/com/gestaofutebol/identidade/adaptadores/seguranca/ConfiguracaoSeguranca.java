@@ -1,11 +1,15 @@
 package br.com.gestaofutebol.identidade.adaptadores.seguranca;
 
+import br.com.gestaofutebol.identidade.aplicacao.PoliticaDeAcesso;
 import br.com.gestaofutebol.identidade.aplicacao.PoliticaDeSessao;
+import br.com.gestaofutebol.identidade.dominio.LimiteDeTentativas;
+import br.com.gestaofutebol.identidade.dominio.PoliticaDeSenha;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,7 +43,9 @@ class ConfiguracaoSeguranca {
 
     static final String CLAIM_PERFIL = "perfil";
 
+    /** Fora do comando de terminal (T038), que não tem servidor web. */
     @Bean
+    @ConditionalOnWebApplication
     SecurityFilterChain cadeiaDeSeguranca(
             HttpSecurity http,
             JwtDecoder decodificador,
@@ -52,6 +58,15 @@ class ConfiguracaoSeguranca {
                 .logout(l -> l.disable())
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
                                 HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/renovar", "/api/v1/auth/sair")
+                        .permitAll()
+                        // Convite e recuperação de senha (T037): quem chama ainda não tem sessão.
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/auth/senha/esqueci",
+                                "/api/v1/auth/senha/link",
+                                "/api/v1/auth/senha/definir")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/senha/politica")
                         .permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
@@ -117,5 +132,25 @@ class ConfiguracaoSeguranca {
     @Bean
     PoliticaDeSessao politicaDeSessao(PropriedadesSeguranca propriedades) {
         return new PoliticaDeSessao(propriedades.duracaoAcesso(), propriedades.duracaoRenovacao());
+    }
+
+    @Bean
+    PoliticaDeSenha politicaDeSenha(PropriedadesSeguranca propriedades) {
+        return new PoliticaDeSenha(propriedades.senhaTamanhoMinimo());
+    }
+
+    @Bean
+    PoliticaDeAcesso politicaDeAcesso(PropriedadesSeguranca propriedades) {
+        var acesso = propriedades.acesso();
+        return new PoliticaDeAcesso(
+                acesso.validadeDoConvite(),
+                acesso.validadeDaRecuperacao(),
+                limite(acesso.senha()),
+                limite(acesso.recuperacao()),
+                limite(acesso.convite()));
+    }
+
+    private static LimiteDeTentativas limite(PropriedadesSeguranca.Limite limite) {
+        return new LimiteDeTentativas(limite.maximo(), limite.janela());
     }
 }

@@ -1,6 +1,5 @@
 package br.com.gestaofutebol.alertas.aplicacao;
 
-import br.com.gestaofutebol.alertas.dominio.CanalEmail;
 import br.com.gestaofutebol.alertas.dominio.Destinatario;
 import br.com.gestaofutebol.alertas.dominio.Fato;
 import br.com.gestaofutebol.alertas.dominio.MotorDeAlertas;
@@ -16,6 +15,7 @@ import br.com.gestaofutebol.alertas.dominio.whatsapp.Envio;
 import br.com.gestaofutebol.alertas.dominio.whatsapp.Envios;
 import br.com.gestaofutebol.alertas.dominio.whatsapp.ModeloDeMensagem;
 import br.com.gestaofutebol.compartilhado.aplicacao.Calendario;
+import br.com.gestaofutebol.compartilhado.aplicacao.CanalEmail;
 import br.com.gestaofutebol.compartilhado.aplicacao.PublicadorDeEventos;
 import br.com.gestaofutebol.identidade.dominio.Usuarios;
 import java.time.Clock;

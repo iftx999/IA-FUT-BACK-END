@@ -54,6 +54,13 @@ class UsuariosJpa implements Usuarios {
     }
 
     @Override
+    public List<Usuario> gestoresAtivosComTrava(UUID clubeId) {
+        return repositorio.findByClubeIdAndAtivoTrueAndPerfilOrderById(clubeId, Perfil.GESTOR).stream()
+                .map(UsuarioEntidade::paraDominio)
+                .toList();
+    }
+
+    @Override
     public Pagina<Usuario> listar(UUID clubeId, PedidoPagina pedido) {
         Page<UsuarioEntidade> pagina = repositorio.findAllByClubeId(
                 clubeId, PageRequest.of(pedido.pagina(), pedido.tamanho(), Sort.by("nome", "id")));
@@ -73,7 +80,8 @@ class UsuariosJpa implements Usuarios {
                     return existente;
                 })
                 .orElseGet(() -> UsuarioEntidade.de(usuario));
-        return repositorio.save(entidade).paraDominio();
+        // Grava já: o link e a trilha, por JDBC na mesma transação, apontam para esta linha.
+        return repositorio.saveAndFlush(entidade).paraDominio();
     }
 
     @Override
@@ -96,6 +104,10 @@ class UsuariosJpa implements Usuarios {
                 rs.getString("email"),
                 rs.getString("senha_hash"),
                 Perfil.valueOf(rs.getString("perfil")),
-                rs.getBoolean("ativo"));
+                rs.getBoolean("ativo"),
+                rs.getBoolean("convite_pendente"),
+                rs.getTimestamp("senha_definida_em") == null
+                        ? null
+                        : rs.getTimestamp("senha_definida_em").toInstant());
     }
 }

@@ -2,8 +2,6 @@ package br.com.gestaofutebol.identidade.aplicacao;
 
 import br.com.gestaofutebol.compartilhado.aplicacao.ContextoDeClube;
 import br.com.gestaofutebol.compartilhado.aplicacao.RecursoNaoEncontradoException;
-import br.com.gestaofutebol.compartilhado.dominio.Pagina;
-import br.com.gestaofutebol.compartilhado.dominio.PedidoPagina;
 import br.com.gestaofutebol.identidade.dominio.Usuario;
 import br.com.gestaofutebol.identidade.dominio.Usuarios;
 import java.util.Collection;
@@ -36,9 +34,5 @@ public class ConsultaUsuarios {
     public Map<UUID, String> nomes(Collection<UUID> ids) {
         return usuarios.porIds(contexto.clubeAtual(), ids).stream()
                 .collect(Collectors.toMap(Usuario::id, Usuario::nome));
-    }
-
-    public Pagina<Usuario> listar(PedidoPagina pedido) {
-        return usuarios.listar(contexto.clubeAtual(), pedido);
     }
 }

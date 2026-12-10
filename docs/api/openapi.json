@@ -316,6 +316,21 @@
         "required" : [ "id", "nome", "posicao" ],
         "type" : "object"
       },
+      "AtualizarUsuarioRequisicao" : {
+        "properties" : {
+          "nome" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "perfil" : {
+            "enum" : [ "GESTOR", "COMISSAO_TECNICA", "PREPARACAO_FISICA", "MEDICO", "ANALISTA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "nome", "perfil" ],
+        "type" : "object"
+      },
       "BolaParadaResposta" : {
         "properties" : {
           "escanteios" : {
@@ -1214,6 +1229,40 @@
         "required" : [ "atletaId", "fim", "inicio" ],
         "type" : "object"
       },
+      "ConvidarUsuarioRequisicao" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nome" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "perfil" : {
+            "enum" : [ "GESTOR", "COMISSAO_TECNICA", "PREPARACAO_FISICA", "MEDICO", "ANALISTA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "nome", "perfil" ],
+        "type" : "object"
+      },
+      "ConviteResposta" : {
+        "properties" : {
+          "emailEnviado" : {
+            "description" : "Falso quando nada foi enviado: e-mail recusado pelo servidor ou sem convite a mandar.",
+            "type" : "boolean"
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/UsuarioDoClubeResposta"
+          }
+        },
+        "required" : [ "emailEnviado", "usuario" ],
+        "type" : "object"
+      },
       "CoresDoClubeRequisicao" : {
         "properties" : {
           "corPrimaria" : {
@@ -1241,6 +1290,22 @@
           }
         },
         "required" : [ "criterio", "rotulo" ],
+        "type" : "object"
+      },
+      "DefinirSenhaRequisicao" : {
+        "properties" : {
+          "senha" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "senha", "token" ],
         "type" : "object"
       },
       "DescarteRequisicao" : {
@@ -1754,6 +1819,48 @@
           }
         },
         "required" : [ "origens", "semDado", "valor" ],
+        "type" : "object"
+      },
+      "EsqueciASenhaRequisicao" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
+      "EventoDeUsuarioResposta" : {
+        "properties" : {
+          "autor" : {
+            "description" : "Nulo quando foi a própria pessoa pelo link, ou a plataforma.",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ocorridoEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "perfilAntes" : {
+            "enum" : [ "GESTOR", "COMISSAO_TECNICA", "PREPARACAO_FISICA", "MEDICO", "ANALISTA" ],
+            "type" : [ "string", "null" ]
+          },
+          "perfilDepois" : {
+            "enum" : [ "GESTOR", "COMISSAO_TECNICA", "PREPARACAO_FISICA", "MEDICO", "ANALISTA" ],
+            "type" : [ "string", "null" ]
+          },
+          "tipo" : {
+            "enum" : [ "CONVIDADO", "CONVITE_REENVIADO", "CONVITE_ACEITO", "NOME_ALTERADO", "PERFIL_ALTERADO", "DESATIVADO", "REATIVADO", "SENHA_TROCADA", "SENHA_RECUPERADA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "autor", "id", "ocorridoEm", "perfilAntes", "perfilDepois", "tipo" ],
         "type" : "object"
       },
       "ExplicacaoDoCenarioResposta" : {
@@ -2786,6 +2893,36 @@
         "required" : [ "derrotas", "empates", "golsContra", "golsPro", "jogos", "pontos", "posicao", "saldo", "time", "ultimos", "vitorias" ],
         "type" : "object"
       },
+      "LinkDeSenhaRequisicao" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
+      "LinkDeSenhaResposta" : {
+        "properties" : {
+          "clube" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONVITE", "RECUPERACAO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "clube", "email", "nome", "tipo" ],
+        "type" : "object"
+      },
       "LoginRequisicao" : {
         "properties" : {
           "email" : {
@@ -3773,11 +3910,11 @@
         "required" : [ "itens", "pagina", "tamanho", "totalItens", "totalPaginas" ],
         "type" : "object"
       },
-      "PaginaRespostaUsuarioResposta" : {
+      "PaginaRespostaUsuarioDoClubeResposta" : {
         "properties" : {
           "itens" : {
             "items" : {
-              "$ref" : "#/components/schemas/UsuarioResposta"
+              "$ref" : "#/components/schemas/UsuarioDoClubeResposta"
             },
             "type" : "array"
           },
@@ -4100,6 +4237,16 @@
           }
         },
         "required" : [ "origens", "semDado", "valor" ],
+        "type" : "object"
+      },
+      "PoliticaDeSenhaResposta" : {
+        "properties" : {
+          "tamanhoMinimo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "tamanhoMinimo" ],
         "type" : "object"
       },
       "PosicaoFinalResposta" : {
@@ -5082,6 +5229,22 @@
         "required" : [ "fim", "id", "inicio", "protocolo", "responsavel" ],
         "type" : "object"
       },
+      "TrocarSenhaRequisicao" : {
+        "properties" : {
+          "senhaAtual" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "senhaNova" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "senhaAtual", "senhaNova" ],
+        "type" : "object"
+      },
       "UsoDoWhatsappResposta" : {
         "properties" : {
           "bloqueadas" : {
@@ -5112,6 +5275,35 @@
           }
         },
         "required" : [ "bloqueadas", "dia", "disponivel", "falhas", "limite", "mensagens" ],
+        "type" : "object"
+      },
+      "UsuarioDoClubeResposta" : {
+        "properties" : {
+          "conviteVenceEm" : {
+            "description" : "Validade do convite, só para quem ainda não definiu a senha.",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "perfil" : {
+            "enum" : [ "GESTOR", "COMISSAO_TECNICA", "PREPARACAO_FISICA", "MEDICO", "ANALISTA" ],
+            "type" : "string"
+          },
+          "situacao" : {
+            "enum" : [ "CONVIDADO", "ATIVO", "INATIVO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "conviteVenceEm", "email", "id", "nome", "perfil", "situacao" ],
         "type" : "object"
       },
       "UsuarioResposta" : {
@@ -6041,6 +6233,105 @@
         },
         "security" : [ ],
         "summary" : "Sair: revoga a sessão de renovação e apaga o cookie",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/senha/definir" : {
+      "post" : {
+        "description" : "Uso único. Encerra as sessões abertas do usuário.",
+        "operationId" : "definirSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DefinirSenhaRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Definir a senha pelo link",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/senha/esqueci" : {
+      "post" : {
+        "description" : "Responde sempre igual, exista ou não o e-mail.",
+        "operationId" : "pedirRecuperacaoDeSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EsqueciASenhaRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Pedir um link para definir a senha de novo",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/senha/link" : {
+      "post" : {
+        "description" : "Não gasta o link. Link vencido, usado ou inexistente devolve 410.",
+        "operationId" : "abrirLinkDeSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LinkDeSenhaRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LinkDeSenhaResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Dados de um link de convite ou recuperação",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/auth/senha/politica" : {
+      "get" : {
+        "operationId" : "obterPoliticaDeSenha",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PoliticaDeSenhaResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Regra das senhas novas",
         "tags" : [ "Autenticação" ]
       }
     },
@@ -8161,6 +8452,29 @@
         "tags" : [ "Autenticação" ]
       }
     },
+    "/api/v1/me/senha" : {
+      "post" : {
+        "description" : "Encerra todas as sessões, inclusive a atual: entre de novo com a senha nova.",
+        "operationId" : "trocarSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrocarSenhaRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Trocar a própria senha",
+        "tags" : [ "Autenticação" ]
+      }
+    },
     "/api/v1/notificacoes" : {
       "get" : {
         "operationId" : "listarNotificacoes",
@@ -9497,14 +9811,42 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PaginaRespostaUsuarioResposta"
+                  "$ref" : "#/components/schemas/PaginaRespostaUsuarioDoClubeResposta"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Lista os usuários (somente GESTOR)",
+        "summary" : "Lista os usuários, inclusive inativos (somente GESTOR)",
+        "tags" : [ "Usuários" ]
+      },
+      "post" : {
+        "description" : "Ela recebe por e-mail um link de uso único para definir a senha. O link nunca volta na resposta.",
+        "operationId" : "convidarUsuario",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConvidarUsuarioRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConviteResposta"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Convidar uma pessoa para o clube (somente GESTOR)",
         "tags" : [ "Usuários" ]
       }
     },
@@ -9525,7 +9867,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/UsuarioResposta"
+                  "$ref" : "#/components/schemas/UsuarioDoClubeResposta"
                 }
               }
             },
@@ -9533,6 +9875,158 @@
           }
         },
         "summary" : "Detalhe de um usuário do clube (somente GESTOR). Usuário de outro clube devolve 404.",
+        "tags" : [ "Usuários" ]
+      },
+      "put" : {
+        "description" : "Mudança de perfil encerra as sessões da pessoa. Ninguém muda o próprio perfil.",
+        "operationId" : "atualizarUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AtualizarUsuarioRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDoClubeResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mudar nome e perfil (somente GESTOR)",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/convite" : {
+      "post" : {
+        "operationId" : "reenviarConvite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConviteResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mandar um convite novo; o anterior deixa de valer (somente GESTOR)",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/desativar" : {
+      "post" : {
+        "operationId" : "desativarUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDoClubeResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Encerrar o acesso ou cancelar o convite (somente GESTOR)",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/historico" : {
+      "get" : {
+        "operationId" : "listarHistoricoDoUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventoDeUsuarioResposta"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quem mudou o quê no acesso desta pessoa, do mais novo para o mais antigo (somente GESTOR)",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/reativar" : {
+      "post" : {
+        "operationId" : "reativarUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConviteResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Devolver o acesso (somente GESTOR). Quem nunca definiu a senha recebe um convite novo.",
         "tags" : [ "Usuários" ]
       }
     }

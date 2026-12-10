@@ -2,9 +2,9 @@
 
 Plataforma para clubes da Série A e B do Brasileirão. Une a gestão do elenco (cartões, lesões, carga, tática, calendário) com uma IA que coleta, verifica e analisa informações do próximo adversário. Cada clube é um tenant isolado.
 
-Visão completa em `docs/00-visao.md`. Tarefas em `tasks/` (fases 1 a 4). Comece sempre pelo `README.md`.
+Visão completa em `docs/00-visao.md`. Tarefas em `tasks/` (fases 1 a 5). Comece sempre pelo `README.md`.
 
-Documentos de referência: `docs/01-arquitetura.md`, `docs/02-modelo-de-dados.md`, `docs/03-coleta-e-verificacao.md`, `docs/04-ia-adversario.md`, `docs/05-notificacoes.md`, `docs/06-seguranca-e-lgpd.md`, `docs/08-regras-disciplinares.md`, `docs/09-carga-de-treino.md`, `docs/10-fadiga.md`. Formato das tarefas em `docs/07-modelo-de-tarefa.md`.
+Documentos de referência: `docs/01-arquitetura.md`, `docs/02-modelo-de-dados.md`, `docs/03-coleta-e-verificacao.md`, `docs/04-ia-adversario.md`, `docs/05-notificacoes.md`, `docs/06-seguranca-e-lgpd.md`, `docs/08-regras-disciplinares.md`, `docs/09-carga-de-treino.md`, `docs/10-fadiga.md`, `docs/13-usuarios-e-clubes.md`. Formato das tarefas em `docs/07-modelo-de-tarefa.md`.
 
 ## Como trabalhar neste repositório
 
@@ -78,6 +78,8 @@ Pré-requisitos: Java 21, Node 22 e Docker. O Maven vem pelo wrapper (`./mvnw`).
 | Rodar o back-end (porta 8080) | `cd backend && ./mvnw spring-boot:run` |
 | Back-end com banco em container descartável | `cd backend && ./mvnw spring-boot:test-run` |
 | Build + testes + lint do back-end | `cd backend && ./mvnw verify` |
+| Criar um clube e convidar o primeiro gestor | `java -jar backend/target/backend-*.jar criar-clube --time=... --serie=A --gestor=... --email=...` (`docs/13-usuarios-e-clubes.md`) |
+| Separar o projeto nos dois repositórios do GitHub (não envia) | `infra/publicacao/preparar.sh` |
 | Só testes unitários do back-end | `cd backend && ./mvnw test` |
 | Corrigir formatação Java | `cd backend && ./mvnw spotless:apply` |
 | Instalar dependências do front | `cd frontend && npm ci` |
@@ -99,6 +101,8 @@ Fluxo ao mudar a API: altere o back, rode `./mvnw verify -Dopenapi.atualizar=tru
 Multi-clube (ADR 0003): toda tabela de negócio nova tem `clube_id UUID NOT NULL REFERENCES clube (id)`, índice em `clube_id` e, na mesma migração, `SELECT habilitar_isolamento_por_clube('tabela');`. Repositórios também filtram por `clube_id` (use `ContextoDeClube.clubeAtual()`). Acesso a dados só dentro de transação. O teste `CoberturaDeRlsIT` falha se a convenção for quebrada. Tarefas internas sem requisição (seed, agendamentos) usam `ContextoDeClube.executarComo(clubeId, ...)`.
 
 Contrato da API: todo endpoint declara `@Operation(operationId = "...")` explícito e único (verbo + recurso, ex.: `listarAtletas`), porque ele vira o nome da função no cliente gerado. O build falha sem ele. Datas de negócio (hoje, aniversário, rodada) usam `Calendario.hoje()`, no fuso America/Sao_Paulo; instantes técnicos ficam em UTC. Data e hora de partida trafegam como instante UTC; o front converte de e para o horário de Brasília em `features/calendario/datas.ts`, independente do fuso do navegador.
+
+Usuários (T037, ADR 0017): convidar, mudar perfil e encerrar acesso passam por `GestaoDeUsuarios`, que trava os gestores ativos e confere o autor entre eles; senha (link, recuperação e troca) é do `SenhaServico`. Convidado tem `ativo = false`. Link só como hash, nunca em resposta ou log; o valor vai depois do `#`. Clube nasce só pelo comando `criar-clube` (`CadastroDeClube`), que sobe a aplicação com `gf.agendamentos.ativos=false`. E-mail sai pela porta `CanalEmail` do `compartilhado`. No Playwright, a caixa de e-mail é o Mailpit do back-end, com `MAILPIT_PORTA_API=8025`. No front, recusa com mensagem do back-end usa `mensagemDoErro`.
 
 Times (ADR 0005): `time_futebol` é global e imutável pela API; os 40 times da Série A e B vêm na V5. Corrigir ou acrescentar times da carga inicial é sempre por migração nova. Nos testes, `Cenario.novoTime()` cria times com nome único.
 

@@ -1,4 +1,4 @@
-package br.com.gestaofutebol.alertas.dominio;
+package br.com.gestaofutebol.compartilhado.aplicacao;
 
 /** Porta do canal de e-mail. O WhatsApp tem a própria porta (T031). */
 public interface CanalEmail {

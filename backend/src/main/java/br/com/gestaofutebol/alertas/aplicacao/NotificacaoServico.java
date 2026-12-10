@@ -1,6 +1,5 @@
 package br.com.gestaofutebol.alertas.aplicacao;
 
-import br.com.gestaofutebol.alertas.dominio.CanalEmail;
 import br.com.gestaofutebol.alertas.dominio.HorarioSilencioso;
 import br.com.gestaofutebol.alertas.dominio.Notificacao;
 import br.com.gestaofutebol.alertas.dominio.Notificacoes;
@@ -10,6 +9,7 @@ import br.com.gestaofutebol.alertas.dominio.PreferenciasDoUsuario.Canais;
 import br.com.gestaofutebol.alertas.dominio.RegraAlerta;
 import br.com.gestaofutebol.alertas.dominio.RegrasDeAlerta;
 import br.com.gestaofutebol.alertas.dominio.TipoAlerta;
+import br.com.gestaofutebol.compartilhado.aplicacao.CanalEmail;
 import br.com.gestaofutebol.compartilhado.aplicacao.ContextoDeClube;
 import br.com.gestaofutebol.compartilhado.aplicacao.RecursoNaoEncontradoException;
 import br.com.gestaofutebol.compartilhado.dominio.Pagina;

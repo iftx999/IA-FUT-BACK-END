@@ -13,4 +13,6 @@ public interface TokensRenovacao {
 
     /** Revoga todas as sessões ativas do usuário (usado ao detectar reuso de token). */
     void revogarTodosDoUsuario(UUID usuarioId, Instant agora);
+
+    int apagarVencidos(Instant antesDe);
 }

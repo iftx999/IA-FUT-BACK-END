@@ -39,6 +39,12 @@ class UsuarioEntidade {
     @Column(nullable = false)
     private boolean ativo;
 
+    @Column(name = "convite_pendente", nullable = false)
+    private boolean convitePendente;
+
+    @Column(name = "senha_definida_em")
+    private Instant senhaDefinidaEm;
+
     @CreationTimestamp
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
@@ -63,9 +69,11 @@ class UsuarioEntidade {
         senhaHash = u.senhaHash();
         perfil = u.perfil();
         ativo = u.ativo();
+        convitePendente = u.convitePendente();
+        senhaDefinidaEm = u.senhaDefinidaEm();
     }
 
     Usuario paraDominio() {
-        return new Usuario(id, clubeId, nome, email, senhaHash, perfil, ativo);
+        return new Usuario(id, clubeId, nome, email, senhaHash, perfil, ativo, convitePendente, senhaDefinidaEm);
     }
 }

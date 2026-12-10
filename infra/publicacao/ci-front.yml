@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Front-end (format, lint, testes, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Cliente da API sincronizado com o contrato
+        run: npm run api:gerar && git diff --exit-code -- src/app/api
+      - run: npm run verify
+      - name: Auditoria de dependências
+        run: npm audit --audit-level=high
+
+  e2e:
+    name: Ponta a ponta (Playwright)
+    runs-on: ubuntu-latest
+    needs: [frontend]
+    steps:
+      - uses: actions/checkout@v4
+      # As telas são testadas contra o back-end e o serviço de IA de verdade, do outro repositório. Se ele
+      # ficar privado, este passo precisa de um token com leitura (with: token).
+      - uses: actions/checkout@v4
+        with:
+          repository: iftx999/IA-FUT-BACK-END
+          path: back
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: back/ia-service/pyproject.toml
+      # Serviço de IA com o LLM simulado (nunca o real no CI): o relatório do adversário (T028) depende dele.
+      - name: Subir o serviço de IA
+        working-directory: back/ia-service
+        env:
+          IA_TOKEN_SERVICO: token-do-servico-de-ia-no-ci-e2e
+          IA_PROVEDOR: simulado
+        run: |
+          pip install -q -e .
+          nohup uvicorn ia_service.main:criar_app --factory --port 8090 --no-access-log > ../ia-service.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8090/saude && exit 0; sleep 1; done
+          cat ../ia-service.log; exit 1
+      # Back-end com banco descartável (Testcontainers) e os usuários de desenvolvimento do perfil local.
+      - name: Subir o back-end
+        working-directory: back/backend
+        env:
+          JWT_SEGREDO: segredo-do-ci-com-mais-de-32-caracteres
+          IA_TOKEN_SERVICO: token-do-servico-de-ia-no-ci-e2e
+          # API-Football de mentira, que o Playwright sobe (nunca a real no CI). Sem limite de coletas.
+          API_FOOTBALL_URL: http://localhost:8091
+          API_FOOTBALL_CHAVE: chave-de-mentira
+          API_FOOTBALL_COLETAS_POR_PERIODO: '100'
+          ADVERSARIO_ESCALACAO_MONITOR_INTERVALO: PT10S
+          # Caixa de e-mail de teste, que o Playwright lê para abrir convites (T037).
+          MAILPIT_PORTA_API: '8025'
+          # WhatsApp de mentira, que o Playwright sobe (nunca o real no CI). Segredos só deste job.
+          WHATSAPP_URL: http://localhost:8092/v27.0
+          WHATSAPP_NUMERO_ID: '1'
+          WHATSAPP_TOKEN: token-de-mentira
+          WHATSAPP_SEGREDO_DO_APP: segredo-de-mentira
+          WHATSAPP_TOKEN_DE_VERIFICACAO: verificacao-de-mentira
+          WHATSAPP_CHAVE_DOS_DADOS: chave-do-ci-com-mais-de-32-caracteres
+        run: |
+          nohup ./mvnw -B -q spring-boot:test-run -Dspring-boot.run.profiles=local > ../backend.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf localhost:8080/actuator/health && exit 0; sleep 3; done
+          cat ../backend.log; exit 1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright
+          path: |
+            test-results
+            back/backend.log
+            back/ia-service.log
+
+  dependencias:
+    name: Varredura de dependências
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy (Maven e npm)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Revisão de dependências do PR
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

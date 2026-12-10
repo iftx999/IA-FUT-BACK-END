@@ -23,6 +23,8 @@ Lesão e tratamento são dados de saúde, categoria sensível da LGPD. Este docu
 - Senhas armazenadas só como hash forte.
 - JWT de curta duração, com renovação. Credencial errada não revela qual campo falhou.
 - Segredos e chaves por ambiente, fora do repositório.
+- Convite e recuperação de senha por link de uso único; limite de tentativas por e-mail; trilha de quem mexeu em cada acesso (ADR 0017).
+- Na implantação: limite de requisições por endereço de rede no proxy reverso, principalmente em `/api/v1/auth/`.
 
 ## Telefone e WhatsApp (T031)
 

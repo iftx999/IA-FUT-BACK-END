@@ -7,7 +7,9 @@ import br.com.gestaofutebol.compartilhado.dominio.Pagina;
 import br.com.gestaofutebol.compartilhado.dominio.PedidoPagina;
 import br.com.gestaofutebol.identidade.dominio.CodificadorDeSenha;
 import br.com.gestaofutebol.identidade.dominio.EmissorDeTokenAcesso;
+import br.com.gestaofutebol.identidade.dominio.LimiteDeTentativas;
 import br.com.gestaofutebol.identidade.dominio.Perfil;
+import br.com.gestaofutebol.identidade.dominio.TentativasDeAcesso;
 import br.com.gestaofutebol.identidade.dominio.TokenAcesso;
 import br.com.gestaofutebol.identidade.dominio.TokenRenovacao;
 import br.com.gestaofutebol.identidade.dominio.TokensRenovacao;
@@ -35,6 +37,7 @@ class AutenticacaoServicoTest {
     private final UsuariosEmMemoria usuarios = new UsuariosEmMemoria();
     private final TokensEmMemoria tokens = new TokensEmMemoria();
     private final CodificadorFalso codificador = new CodificadorFalso();
+    private final TentativasEmMemoria tentativas = new TentativasEmMemoria();
     private Usuario ana;
 
     @BeforeEach
@@ -46,8 +49,17 @@ class AutenticacaoServicoTest {
     private AutenticacaoServico servico(Instant agora) {
         EmissorDeTokenAcesso emissor = (u, instante) ->
                 new TokenAcesso("jwt-" + u.id() + "-" + u.perfil(), instante.plus(POLITICA.duracaoAcesso()));
+        Clock relogio = Clock.fixed(agora, ZoneOffset.UTC);
+        LimiteDeTentativas limite = new LimiteDeTentativas(3, Duration.ofMinutes(15));
+        var politicaDeAcesso = new PoliticaDeAcesso(Duration.ofDays(3), Duration.ofHours(1), limite, limite, limite);
         return new AutenticacaoServico(
-                usuarios, tokens, codificador, emissor, POLITICA, Clock.fixed(agora, ZoneOffset.UTC));
+                usuarios,
+                tokens,
+                codificador,
+                emissor,
+                POLITICA,
+                new ControleDeTentativas(tentativas, politicaDeAcesso, relogio),
+                relogio);
     }
 
     @Test
@@ -80,6 +92,40 @@ class AutenticacaoServicoTest {
                 .as("e-mail inexistente ainda gasta o tempo de um hash")
                 .isEqualTo(1);
         assertThat(tokens.todos).isEmpty();
+    }
+
+    @Test
+    void excessoDeSenhaErradaBloqueiaAteASenhaCertaPassarAJanela() {
+        for (int i = 0; i < 3; i++) {
+            assertThatThrownBy(() -> servico(AGORA).entrar("ana@clube.com", "errada"))
+                    .isInstanceOf(CredenciaisInvalidasException.class);
+        }
+        assertThatThrownBy(() -> servico(AGORA.plusSeconds(60)).entrar("ANA@clube.com", "certa"))
+                .isInstanceOf(MuitasTentativasException.class)
+                .hasMessage("Muitas tentativas. Tente de novo em 14 minutos.");
+        assertThat(servico(AGORA.plus(Duration.ofMinutes(16)))
+                        .entrar("ana@clube.com", "certa")
+                        .tokenRenovacao())
+                .isNotBlank();
+    }
+
+    @Test
+    void excessoEmEmailInexistenteRespondeIgual() {
+        for (int i = 0; i < 3; i++) {
+            capturar(() -> servico(AGORA).entrar("ninguem@clube.com", "x"));
+        }
+        assertThatThrownBy(() -> servico(AGORA).entrar("ninguem@clube.com", "x"))
+                .isInstanceOf(MuitasTentativasException.class);
+    }
+
+    @Test
+    void loginCertoZeraAContagem() {
+        capturar(() -> servico(AGORA).entrar("ana@clube.com", "errada"));
+        capturar(() -> servico(AGORA).entrar("ana@clube.com", "errada"));
+        servico(AGORA).entrar("ana@clube.com", "certa");
+        capturar(() -> servico(AGORA).entrar("ana@clube.com", "errada"));
+        assertThat(servico(AGORA).entrar("ana@clube.com", "certa").tokenRenovacao())
+                .isNotBlank();
     }
 
     @Test
@@ -192,6 +238,11 @@ class AutenticacaoServicoTest {
         }
 
         @Override
+        public List<Usuario> gestoresAtivosComTrava(UUID clubeId) {
+            return ativosComPerfis(clubeId, List.of(Perfil.GESTOR));
+        }
+
+        @Override
         public Pagina<Usuario> listar(UUID clubeId, PedidoPagina pedido) {
             return new Pagina<>(List.copyOf(porId.values()), 0, pedido.tamanho(), porId.size());
         }
@@ -221,6 +272,44 @@ class AutenticacaoServicoTest {
         @Override
         public void revogarTodosDoUsuario(UUID usuarioId, Instant agora) {
             todos.stream().filter(t -> t.usuarioId().equals(usuarioId)).forEach(t -> t.revogar(agora));
+        }
+
+        @Override
+        public int apagarVencidos(Instant antesDe) {
+            return 0;
+        }
+    }
+
+    private static final class TentativasEmMemoria implements TentativasDeAcesso {
+        private record Registro(Tipo tipo, String chave, Instant quando) {}
+
+        private final List<Registro> todas = new ArrayList<>();
+
+        @Override
+        public void registrar(Tipo tipo, String chave, Instant quando) {
+            todas.add(new Registro(tipo, chave, quando));
+        }
+
+        @Override
+        public List<Instant> recentes(Tipo tipo, String chave, Instant desde, int maximo) {
+            return todas.stream()
+                    .filter(r -> r.tipo() == tipo
+                            && r.chave().equals(chave)
+                            && r.quando().isAfter(desde))
+                    .map(Registro::quando)
+                    .sorted(java.util.Comparator.reverseOrder())
+                    .limit(maximo)
+                    .toList();
+        }
+
+        @Override
+        public void esquecer(Tipo tipo, String chave) {
+            todas.removeIf(r -> r.tipo() == tipo && r.chave().equals(chave));
+        }
+
+        @Override
+        public int apagarAntigas(Instant antesDe) {
+            return 0;
         }
     }
 

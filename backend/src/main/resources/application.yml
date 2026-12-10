@@ -24,12 +24,17 @@ spring:
       max-file-size: 2MB
       max-request-size: 2MB
   mail:
-    # Servidor de e-mail dos alertas: SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME e
-    # SPRING_MAIL_PASSWORD. Sem host o canal fica desligado e os alertas vão só para o painel.
+    # Servidor de e-mail dos alertas, dos convites e da recuperação de senha: SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME e
+    # SPRING_MAIL_PASSWORD. Sem host o canal fica desligado e os alertas vão só para o painel
+    # e não há convite nem recuperação de senha.
     properties:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+      # Cifra a conexão sempre que o servidor oferece; com SMTP_EXIGE_TLS=true, recusa servidor sem cifra
+      # (recomendado em produção: os e-mails levam links de acesso).
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: ${SMTP_EXIGE_TLS:false}
   mvc:
     problemdetails:
       enabled: true
@@ -144,6 +149,25 @@ gf:
     cookie:
       nome: gf_renovacao
       seguro: ${COOKIE_SEGURO:true}
+    # Senha nova: tamanho mínimo (8 a 64). Não exige símbolo nem maiúscula (ADR 0017).
+    senha-tamanho-minimo: ${SENHA_TAMANHO_MINIMO:10}
+    acesso:
+      # T037. Premissas em aberto: validades e limites abaixo.
+      validade-do-convite: ${CONVITE_VALIDADE:PT72H}
+      validade-da-recuperacao: ${RECUPERACAO_VALIDADE:PT1H}
+      # Senhas erradas por e-mail antes da pausa, no login e na troca da própria senha.
+      senha:
+        maximo: ${LOGIN_MAXIMO_TENTATIVAS:10}
+        janela: ${LOGIN_JANELA:PT15M}
+      # E-mails de recuperação e de convite por endereço.
+      recuperacao:
+        maximo: ${RECUPERACAO_MAXIMO_PEDIDOS:3}
+        janela: ${RECUPERACAO_JANELA:PT1H}
+      convite:
+        maximo: ${CONVITE_MAXIMO_ENVIOS:5}
+        janela: ${CONVITE_JANELA:PT1H}
+      # Apaga sessões, links e tentativas vencidos.
+      limpeza: ${ACESSO_LIMPEZA:PT6H}
   clube:
     escudo:
       # Tamanho máximo do escudo enviado (PNG, JPEG ou WebP).

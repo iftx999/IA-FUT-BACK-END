@@ -16,4 +16,8 @@ interface TokenRenovacaoJpaRepository extends JpaRepository<TokenRenovacaoEntida
     @Query("update TokenRenovacaoEntidade t set t.revogadoEm = :agora "
             + "where t.usuarioId = :usuarioId and t.revogadoEm is null")
     int revogarTodosDoUsuario(@Param("usuarioId") UUID usuarioId, @Param("agora") Instant agora);
+
+    @Modifying
+    @Query("delete from TokenRenovacaoEntidade t where t.expiraEm < :antesDe")
+    int apagarVencidos(@Param("antesDe") Instant antesDe);
 }

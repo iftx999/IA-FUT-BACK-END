@@ -29,4 +29,4 @@ Opção 3.
 - Recarregar a página chama `/auth/renovar` antes da primeira navegação, para retomar a sessão.
 - Desativar um usuário bloqueia novas renovações na hora. Tokens de acesso já emitidos valem até expirar (no máximo a duração do access token).
 - Em produção o cookie exige HTTPS (`COOKIE_SEGURO=true`, o padrão).
-- Pendências fora do escopo da T002: limite de tentativas de login (força bruta), recuperação de senha e limpeza periódica dos tokens expirados.
+- O que ficou fora da T002 (limite de tentativas, recuperação de senha e limpeza dos tokens) foi resolvido na ADR 0017.

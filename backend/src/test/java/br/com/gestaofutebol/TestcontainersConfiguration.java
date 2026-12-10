@@ -1,6 +1,7 @@
 package br.com.gestaofutebol;
 
 import br.com.gestaofutebol.suporte.CaixaDeEmail;
+import java.util.List;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -32,11 +33,19 @@ public class TestcontainersConfiguration {
         return new RabbitMQContainer(DockerImageName.parse("rabbitmq:4.1-management-alpine"));
     }
 
-    /** Servidor de e-mail de teste (SMTP e API HTTP para conferir o que chegou). */
+    /**
+     * Servidor de e-mail de teste (SMTP e API HTTP para conferir o que chegou). Nos testes de ponta a ponta o
+     * Playwright também lê a caixa: {@code MAILPIT_PORTA_API} fixa a porta dela.
+     */
     @Bean
     GenericContainer<?> mailpit() {
-        return new GenericContainer<>(DockerImageName.parse("axllent/mailpit:v1.27"))
+        GenericContainer<?> mailpit = new GenericContainer<>(DockerImageName.parse("axllent/mailpit:v1.27"))
                 .withExposedPorts(CaixaDeEmail.PORTA_SMTP, CaixaDeEmail.PORTA_API);
+        String porta = System.getenv("MAILPIT_PORTA_API");
+        if (porta != null) {
+            mailpit.setPortBindings(List.of(porta + ":" + CaixaDeEmail.PORTA_API));
+        }
+        return mailpit;
     }
 
     @Bean

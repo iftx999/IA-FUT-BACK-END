@@ -18,7 +18,20 @@ public record PropriedadesSeguranca(
         @Valid @NotNull Jwt jwt,
         @NotNull Duration duracaoAcesso,
         @NotNull Duration duracaoRenovacao,
-        @Valid @NotNull Cookie cookie) {
+        @Valid @NotNull Cookie cookie,
+        @NotNull Integer senhaTamanhoMinimo,
+        @Valid @NotNull Acesso acesso) {
+
+    /** Validade dos links, limites de tentativas e intervalo da limpeza (T037). */
+    public record Acesso(
+            @NotNull Duration validadeDoConvite,
+            @NotNull Duration validadeDaRecuperacao,
+            @NotNull Limite senha,
+            @NotNull Limite recuperacao,
+            @NotNull Limite convite,
+            @NotNull Duration limpeza) {}
+
+    public record Limite(int maximo, Duration janela) {}
 
     /** @param segredo chave HMAC-SHA256, no mínimo 32 caracteres (256 bits). */
     public record Jwt(

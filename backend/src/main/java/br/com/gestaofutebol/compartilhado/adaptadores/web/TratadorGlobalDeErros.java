@@ -7,6 +7,9 @@ import br.com.gestaofutebol.compartilhado.aplicacao.ServicoExternoException;
 import br.com.gestaofutebol.ia.dominio.IaIndisponivelException;
 import br.com.gestaofutebol.ia.dominio.RespostaDaIaRejeitadaException;
 import br.com.gestaofutebol.identidade.aplicacao.CredenciaisInvalidasException;
+import br.com.gestaofutebol.identidade.aplicacao.EmailIndisponivelException;
+import br.com.gestaofutebol.identidade.aplicacao.LinkInvalidoException;
+import br.com.gestaofutebol.identidade.aplicacao.MuitasTentativasException;
 import br.com.gestaofutebol.identidade.aplicacao.SessaoInvalidaException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,6 +80,32 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler {
     ProblemDetail conflito(ConflitoException ex) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problema.setTitle("Conflito");
+        return problema;
+    }
+
+    /** Limite de tentativas (T037). O Retry-After diz em quantos segundos tentar de novo. */
+    @ExceptionHandler(MuitasTentativasException.class)
+    ResponseEntity<ProblemDetail> muitasTentativas(MuitasTentativasException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problema.setTitle("Muitas tentativas");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(
+                        HttpHeaders.RETRY_AFTER,
+                        String.valueOf(Math.max(1, ex.espera().toSeconds())))
+                .body(problema);
+    }
+
+    @ExceptionHandler(LinkInvalidoException.class)
+    ProblemDetail linkInvalido(LinkInvalidoException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.GONE, ex.getMessage());
+        problema.setTitle("Link inválido");
+        return problema;
+    }
+
+    @ExceptionHandler(EmailIndisponivelException.class)
+    ProblemDetail emailIndisponivel(EmailIndisponivelException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        problema.setTitle("E-mail indisponível");
         return problema;
     }
 

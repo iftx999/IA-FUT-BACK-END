@@ -1,6 +1,6 @@
-package br.com.gestaofutebol.alertas.adaptadores.email;
+package br.com.gestaofutebol.compartilhado.adaptadores.email;
 
-import br.com.gestaofutebol.alertas.dominio.CanalEmail;
+import br.com.gestaofutebol.compartilhado.aplicacao.CanalEmail;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -9,7 +9,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * E-mail por SMTP (spring.mail.*). Sem {@code spring.mail.host} configurado não há
- * {@link JavaMailSender} e o canal fica indisponível: os alertas vão só para o painel.
+ * {@link JavaMailSender} e o canal fica indisponível: os alertas vão só para o painel
+ * e não há convite nem recuperação de senha.
  */
 @Component
 class CanalEmailSmtp implements CanalEmail {

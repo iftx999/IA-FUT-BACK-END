@@ -34,4 +34,9 @@ class TokensRenovacaoJpa implements TokensRenovacao {
     public void revogarTodosDoUsuario(UUID usuarioId, Instant agora) {
         repositorio.revogarTodosDoUsuario(usuarioId, agora);
     }
+
+    @Override
+    public int apagarVencidos(Instant antesDe) {
+        return repositorio.apagarVencidos(antesDe);
+    }
 }

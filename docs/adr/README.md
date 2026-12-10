@@ -20,5 +20,6 @@ Cada decisão de arquitetura vira um arquivo curto nesta pasta, numerado em orde
 | T027 | Provedor de eventos de bola parada |
 | T031 | Provedor de WhatsApp e custos (proposto: ADR 0016, API oficial da Meta; falta contratar) |
 | T032 | Sistema de GPS do clube |
+| T037 | Convite, recuperação de senha e limite de tentativas (proposto: ADR 0017) |
 
 Os ADRs são criados quando a decisão é tomada, não antes.

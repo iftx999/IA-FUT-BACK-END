@@ -26,6 +26,8 @@ docker compose up -d --wait            # PostgreSQL (5433), RabbitMQ (5672) e Ma
 - Login local: `gestor@local.dev` ou `gestor@visitante.dev` (clubes diferentes), senha `gestor-local-123`.
 - Volume criado antes da T003: recrie com `docker compose down -v`, porque o papel da aplicação só é criado em volume novo.
 
+O projeto é publicado em dois repositórios: [IA-FUT-BACK-END](https://github.com/iftx999/IA-FUT-BACK-END) (tudo, menos o front) e [IA-FUT-FRONT-END](https://github.com/iftx999/IA-FUT-FRONT-END). `infra/publicacao/preparar.sh` separa o conteúdo.
+
 A lista completa de comandos está na seção "Comandos" do `CLAUDE.md`. O CI (`.github/workflows/ci.yml`) roda build, testes, lint e varredura de dependências em todo PR.
 
 ## Roadmap
@@ -36,6 +38,7 @@ A lista completa de comandos está na seção "Comandos" do `CLAUDE.md`. O CI (`
 | 2 · Dados | Fila de eventos, primeira fonte oficial ou API, rastreio de cada dado, carga e fadiga por regras | Cada dado com fonte e nível de confiança |
 | 3 · IA | Catálogo de fontes, verificação cruzada, relatório automático do adversário | Cada afirmação cita a fonte no relatório |
 | 4 · Tática | Escalação provável do adversário, cruzamento com o elenco, WhatsApp, GPS, cenários | |
+| 5 · Operação | Usuários, senhas, clube novo e o que falta para pôr no ar | |
 
 ## Fase 1 · MVP (`tasks/fase-1-mvp/`)
 
@@ -95,6 +98,13 @@ Ordem sugerida: T001, T002, T003, depois T004, T005 e T006 em qualquer ordem, de
 | T033 | Cenários da tabela do campeonato | T015 |
 | T034 | Campo tático avançado | T009, T029 |
 
+## Fase 5 · Operação (`tasks/fase-5-operacao/`)
+
+| # | Tarefa | Depende de |
+|---|---|---|
+| T037 | Gestão de usuários e senhas | T002, T003, T010 |
+| T038 | Cadastro de clube novo | T003, T037 |
+
 ## Documentos
 
 | Arquivo | Conteúdo |
@@ -110,6 +120,7 @@ Ordem sugerida: T001, T002, T003, depois T004, T005 e T006 em qualquer ordem, de
 | `docs/08-regras-disciplinares.md` | Cartões, suspensão e pendurados |
 | `docs/09-carga-de-treino.md` | Carga de treino, minutos jogados e modelo de CSV |
 | `docs/10-fadiga.md` | Fadiga por regras: níveis, motivos e regras configuráveis |
+| `docs/13-usuarios-e-clubes.md` | Convites, senhas, situação dos usuários e comando de clube novo |
 | `docs/adr/` | Decisões de arquitetura e lista dos ADRs esperados |
 
 ## Decisões em aberto
@@ -130,6 +141,7 @@ Ordem sugerida: T001, T002, T003, depois T004, T005 e T006 em qualquer ordem, de
 - Cruzamento com o elenco (T030): amostra mínima de 3 jogos e diferença mínima de 0,25 gol por jogo para virar risco ou vantagem (`gf.adversario.cruzamento.*`), a confirmar com a comissão técnica.
 - Cenários da tabela (T033): só certezas matemáticas, sem probabilidade. Decidir se vale investir num modelo de probabilidade validado. Confirmar também a ordem de desempate e as zonas de cada competição, porque elas mudam o cenário.
 - Campo tático avançado (T034): duas versões por jogo (A e B), limite de 30 setas por versão (`TATICA_MAXIMO_SETAS`) e três tipos de seta (deslocamento, apoio e marcação). Confirmar com a comissão técnica.
+- Acesso (T037, ADR 0017): convite vale 72 h, recuperação 1 h, senha de 10 caracteres ou mais, pausa de 15 min após 10 senhas erradas. Confirmar os valores e se haverá segundo fator para o perfil médico.
 - Escopo: só profissional masculino, ou também base e feminino.
 - Template de front-end (ng-matero ou Sakai-NG): confirmar licença e versão do Angular (T001).
 - Sistema de GPS do clube (T032).

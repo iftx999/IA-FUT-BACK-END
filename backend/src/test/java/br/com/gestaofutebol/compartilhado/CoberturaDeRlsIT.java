@@ -25,6 +25,8 @@ class CoberturaDeRlsIT {
             "flyway_schema_history", // controle de migrações, inacessível à aplicação
             "time_futebol", // times são globais: clubes e adversários (docs/02-modelo-de-dados.md)
             "token_renovacao", // sessão de autenticação, ligada ao usuário; lida antes de haver clube
+            "token_de_senha", // link de convite ou recuperação, ligado ao usuário; lido antes do login
+            "tentativa_de_acesso", // limite por e-mail digitado (hash), que pode nem ser de um usuário
             "clube" // o próprio tenant: isolado pela coluna id (verificado abaixo)
             );
 

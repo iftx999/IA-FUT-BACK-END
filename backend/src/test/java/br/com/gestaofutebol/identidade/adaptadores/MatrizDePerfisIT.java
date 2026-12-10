@@ -145,6 +145,21 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
         new Endpoint(HttpMethod.GET, "/api/v1/me", null, TODOS),
         new Endpoint(HttpMethod.GET, "/api/v1/usuarios", null, GESTOR),
         new Endpoint(HttpMethod.GET, "/api/v1/usuarios/" + ID_DO_GESTOR, null, GESTOR),
+        new Endpoint(
+                HttpMethod.POST,
+                "/api/v1/usuarios",
+                "{\"nome\":\"Convite da matriz\",\"email\":\"" + UNICO + "@teste.dev\",\"perfil\":\"ANALISTA\"}",
+                GESTOR),
+        new Endpoint(
+                HttpMethod.PUT,
+                "/api/v1/usuarios/" + ID_DO_GESTOR,
+                "{\"nome\":\"Gestor da Matriz\",\"perfil\":\"GESTOR\"}",
+                GESTOR),
+        new Endpoint(HttpMethod.GET, "/api/v1/usuarios/" + ID_DO_GESTOR + "/historico", null, GESTOR),
+        new Endpoint(HttpMethod.POST, "/api/v1/usuarios/{convidado}/convite", null, GESTOR),
+        new Endpoint(HttpMethod.POST, "/api/v1/usuarios/{inativo}/reativar", null, GESTOR),
+        new Endpoint(HttpMethod.POST, "/api/v1/usuarios/{aDesativar}/desativar", null, GESTOR),
+        // Trocar a própria senha derruba a senha dos usuários da matriz: todos os perfis, no SenhaIT.
         new Endpoint(HttpMethod.GET, "/api/v1/clube", null, TODOS),
         new Endpoint(HttpMethod.PUT, "/api/v1/clube", CORPO_CLUBE, GESTOR),
         new Endpoint(HttpMethod.PUT, "/api/v1/clube/cores", "{\"corPrimaria\":\"#1B5E20\"}", GESTOR),
@@ -484,16 +499,24 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
 
     @Test
     void listaDeUsuariosEhPaginada() throws Exception {
-        String token = bearer(mvc, usuarios.get(Perfil.GESTOR));
+        UUID outroClube = cenario.novoClube().id();
+        cenario.novoUsuario(outroClube, Perfil.MEDICO);
+        cenario.novoUsuario(outroClube, Perfil.ANALISTA);
+        String token = bearer(mvc, cenario.novoUsuario(outroClube, Perfil.GESTOR));
         mvc.perform(request(HttpMethod.GET, "/api/v1/usuarios?pagina=0&tamanho=2")
                         .header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tamanho").value(2))
-                .andExpect(jsonPath("$.totalItens").value(Perfil.values().length))
+                .andExpect(jsonPath("$.totalItens").value(3))
                 .andExpect(jsonPath("$.itens.length()").value(2))
                 .andExpect(jsonPath("$.itens[0].senhaHash").doesNotExist());
         mvc.perform(request(HttpMethod.GET, "/api/v1/usuarios?tamanho=1000").header("Authorization", token))
                 .andExpect(status().isBadRequest());
+    }
+
+    private Usuario convidado() {
+        return cenario.salvar(Usuario.convidado(
+                clube.id(), "Convidado", UUID.randomUUID() + "@teste.dev", "{noop}aleatoria", Perfil.ANALISTA));
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder requisicao(Endpoint e) {
@@ -509,6 +532,22 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
                 .replace(ID_DA_LESAO, lesao.id().toString())
                 .replace(ID_DO_TRATAMENTO, tratamento.id().toString())
                 .replace(ID_DA_FONTE, fonte.id().toString());
+        if (caminho.contains("{convidado}")) {
+            caminho = caminho.replace("{convidado}", convidado().id().toString());
+        }
+        if (caminho.contains("{inativo}")) {
+            caminho = caminho.replace(
+                    "{inativo}",
+                    cenario.salvar(cenario.novoUsuario(clube.id(), Perfil.ANALISTA)
+                                    .desativado())
+                            .id()
+                            .toString());
+        }
+        if (caminho.contains("{aDesativar}")) {
+            caminho = caminho.replace(
+                    "{aDesativar}",
+                    cenario.novoUsuario(clube.id(), Perfil.ANALISTA).id().toString());
+        }
         if (caminho.contains(CARTAO_NOVO)) {
             Atleta outro = cenario.novoAtleta(clube.id(), "Atleta do Cartão", Posicao.ZAGUEIRO);
             caminho = caminho.replace(
