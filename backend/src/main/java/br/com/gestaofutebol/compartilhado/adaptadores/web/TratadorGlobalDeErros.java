@@ -10,6 +10,8 @@ import br.com.gestaofutebol.identidade.aplicacao.CredenciaisInvalidasException;
 import br.com.gestaofutebol.identidade.aplicacao.EmailIndisponivelException;
 import br.com.gestaofutebol.identidade.aplicacao.LinkInvalidoException;
 import br.com.gestaofutebol.identidade.aplicacao.MuitasTentativasException;
+import br.com.gestaofutebol.identidade.aplicacao.SegundoFatorIndisponivelException;
+import br.com.gestaofutebol.identidade.aplicacao.SegundoFatorRecusadoException;
 import br.com.gestaofutebol.identidade.aplicacao.SessaoInvalidaException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +40,21 @@ public class TratadorGlobalDeErros extends ResponseEntityExceptionHandler {
                 ? ex.getMessage()
                 : "Autenticação ausente, inválida ou expirada.";
         return naoAutenticado(detalhe);
+    }
+
+    /** Senha certa, falta o código (T041). O login usa {@code segundoFator} para pedi-lo. */
+    @ExceptionHandler(SegundoFatorRecusadoException.class)
+    ResponseEntity<ProblemDetail> segundoFatorRecusado(SegundoFatorRecusadoException ex) {
+        ResponseEntity<ProblemDetail> resposta = naoAutenticado(ex.getMessage());
+        resposta.getBody().setProperty("segundoFator", ex.motivo().name());
+        return resposta;
+    }
+
+    @ExceptionHandler(SegundoFatorIndisponivelException.class)
+    ProblemDetail segundoFatorIndisponivel(SegundoFatorIndisponivelException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        problema.setTitle("Verificação indisponível");
+        return problema;
     }
 
     @ExceptionHandler(SessaoInvalidaException.class)

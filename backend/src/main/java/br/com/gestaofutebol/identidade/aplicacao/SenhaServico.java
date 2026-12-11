@@ -38,6 +38,7 @@ public class SenhaServico {
     private final EventosDeUsuario eventos;
     private final CodificadorDeSenha codificador;
     private final PoliticaDeSenha politica;
+    private final EmissaoDeSessao emissao;
     private final Clubes clubes;
     private final ContextoDeClube contexto;
     private final TransactionTemplate transacao;
@@ -52,6 +53,7 @@ public class SenhaServico {
             EventosDeUsuario eventos,
             CodificadorDeSenha codificador,
             PoliticaDeSenha politica,
+            EmissaoDeSessao emissao,
             Clubes clubes,
             ContextoDeClube contexto,
             TransactionTemplate transacao,
@@ -64,6 +66,7 @@ public class SenhaServico {
         this.eventos = eventos;
         this.codificador = codificador;
         this.politica = politica;
+        this.emissao = emissao;
         this.clubes = clubes;
         this.contexto = contexto;
         this.transacao = transacao;
@@ -140,8 +143,8 @@ public class SenhaServico {
         }
     }
 
-    /** Troca a própria senha. As sessões abertas caem, inclusive a atual: a tela entra de novo com a nova. */
-    public void trocar(UUID usuarioId, String senhaAtual, String senhaNova) {
+    /** Troca a própria senha. As sessões abertas caem, e a tela que trocou recebe uma nova. */
+    public SessaoEmitida trocar(UUID usuarioId, String senhaAtual, String senhaNova) {
         UUID clubeId = contexto.clubeAtual();
         Usuario usuario = transacao.execute(status -> usuarios.porId(clubeId, usuarioId)
                 .filter(Usuario::ativo)
@@ -156,13 +159,15 @@ public class SenhaServico {
             throw new IllegalArgumentException("A senha nova precisa ser diferente da atual.");
         }
         String hash = codificador.codificar(senhaNova);
-        Usuario salvo = transacao.execute(status -> {
+        SessaoEmitida sessao = transacao.execute(status -> {
             Usuario atual = usuarios.porId(clubeId, usuarioId)
                     .filter(Usuario::ativo)
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário"));
-            return gravarSenha(atual, hash, usuarioId, Tipo.SENHA_TROCADA, relogio.instant());
+            Instant agora = relogio.instant();
+            return emissao.emitir(gravarSenha(atual, hash, usuarioId, Tipo.SENHA_TROCADA, agora), agora);
         });
-        links.avisarSenhaNova(salvo);
+        links.avisarSenhaNova(usuario);
+        return sessao;
     }
 
     private Usuario gravarSenha(Usuario atual, String hash, UUID autorId, Tipo tipo, Instant agora) {

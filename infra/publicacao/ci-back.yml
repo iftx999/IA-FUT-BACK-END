@@ -54,6 +54,14 @@ jobs:
       - name: Imagem Docker
         run: docker build -t ia-service:ci .
 
+  # O site vem do outro repositório, cujo CI prova a implantação inteira (infra/producao/provar.sh).
+  imagem:
+    name: Imagem Docker do back-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t backend:ci backend
+
   dependencias:
     name: Varredura de dependências
     runs-on: ubuntu-latest

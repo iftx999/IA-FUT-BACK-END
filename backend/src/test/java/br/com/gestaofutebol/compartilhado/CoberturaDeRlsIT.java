@@ -26,6 +26,8 @@ class CoberturaDeRlsIT {
             "time_futebol", // times são globais: clubes e adversários (docs/02-modelo-de-dados.md)
             "token_renovacao", // sessão de autenticação, ligada ao usuário; lida antes de haver clube
             "token_de_senha", // link de convite ou recuperação, ligado ao usuário; lido antes do login
+            "segundo_fator", // verificação em duas etapas, ligada ao usuário; lida no login, antes do clube
+            "codigo_de_recuperacao", // idem
             "tentativa_de_acesso", // limite por e-mail digitado (hash), que pode nem ser de um usuário
             "clube" // o próprio tenant: isolado pela coluna id (verificado abaixo)
             );

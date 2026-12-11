@@ -306,10 +306,16 @@ class GestaoDeUsuariosIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("A senha atual não confere."));
         trocar(usuario, SENHA_PADRAO, SENHA_PADRAO).andExpect(status().isBadRequest());
-        trocar(usuario, SENHA_PADRAO, SENHA_NOVA).andExpect(status().isNoContent());
+        var troca = trocar(usuario, SENHA_PADRAO, SENHA_NOVA)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tokenAcesso").isNotEmpty())
+                .andReturn();
 
         status().isUnauthorized().match(login(mvc, usuario.email(), SENHA_PADRAO));
         status().isOk().match(login(mvc, usuario.email(), SENHA_NOVA));
+        // Antes da antiga: reapresentar uma sessão encerrada derruba todas, por suspeita de vazamento.
+        mvc.perform(post("/api/v1/auth/renovar").cookie(new Cookie("gf_renovacao", cookieRenovacao(troca))))
+                .andExpect(status().isOk());
         mvc.perform(post("/api/v1/auth/renovar").cookie(new Cookie("gf_renovacao", cookieRenovacao(sessao))))
                 .andExpect(status().isUnauthorized());
     }

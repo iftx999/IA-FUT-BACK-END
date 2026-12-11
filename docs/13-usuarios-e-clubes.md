@@ -14,6 +14,13 @@ Decisões e motivos na ADR 0017. Código no módulo `identidade` e em `frontend/
 - Quem esqueceu a senha usa **Esqueci a senha** na tela de entrar.
 - Perfil novo, acesso encerrado ou senha nova derrubam as sessões abertas da pessoa.
 
+## Verificação em duas etapas (T041, ADR 0019)
+
+- Cada pessoa ativa a sua em **Minha conta**, com um aplicativo autenticador, e guarda 10 códigos de recuperação.
+- Perdeu o celular: entra com um código de recuperação. Sem eles, outro gestor remove a verificação em **Usuários**.
+- Gestor único sem celular e sem códigos: confirme por outro canal que o pedido é dele e rode `java -jar target/backend-*.jar remover-duas-etapas --email=ana@clube.com.br`.
+- Para obrigar perfis, use `SEGUNDO_FATOR_PERFIS=MEDICO,GESTOR`. Quem ainda não ativou só vê a tela de ativar.
+
 ## Clube novo (T038)
 
 Só por comando, com as mesmas variáveis de ambiente da aplicação (banco, `JWT_SEGREDO`, e-mail e `APP_URL`, o endereço do site que vai no link):
@@ -41,4 +48,7 @@ java -jar target/backend-*.jar criar-clube --time="Fortaleza" --serie=A \
 | `SENHA_TAMANHO_MINIMO` | 10 | De 8 a 64 |
 | `CONVITE_VALIDADE`, `RECUPERACAO_VALIDADE` | `PT72H`, `PT1H` | Validade dos links |
 | `LOGIN_MAXIMO_TENTATIVAS`, `LOGIN_JANELA` | 10, `PT15M` | Senhas erradas por e-mail |
+| `SEGUNDO_FATOR_CHAVE` | vazio | Cifra os segredos das duas etapas (32+ caracteres). Vazia: recurso desligado. Não troque depois |
+| `SEGUNDO_FATOR_PERFIS` | vazio | Perfis obrigados a usar, separados por vírgula |
+| `CODIGO_MAXIMO_TENTATIVAS`, `CODIGO_JANELA` | 5, `PT15M` | Códigos errados por e-mail |
 | `RECUPERACAO_MAXIMO_PEDIDOS`, `CONVITE_MAXIMO_ENVIOS` | 3, 5 | E-mails por hora para o mesmo endereço |

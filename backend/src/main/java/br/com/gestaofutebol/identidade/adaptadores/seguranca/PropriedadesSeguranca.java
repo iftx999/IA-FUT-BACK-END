@@ -1,10 +1,12 @@
 package br.com.gestaofutebol.identidade.adaptadores.seguranca;
 
+import br.com.gestaofutebol.identidade.dominio.Perfil;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Duration;
+import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -20,7 +22,8 @@ public record PropriedadesSeguranca(
         @NotNull Duration duracaoRenovacao,
         @Valid @NotNull Cookie cookie,
         @NotNull Integer senhaTamanhoMinimo,
-        @Valid @NotNull Acesso acesso) {
+        @Valid @NotNull Acesso acesso,
+        @Valid @NotNull SegundoFator segundoFator) {
 
     /** Validade dos links, limites de tentativas e intervalo da limpeza (T037). */
     public record Acesso(
@@ -29,6 +32,7 @@ public record PropriedadesSeguranca(
             @NotNull Limite senha,
             @NotNull Limite recuperacao,
             @NotNull Limite convite,
+            @NotNull Limite codigo,
             @NotNull Duration limpeza) {}
 
     public record Limite(int maximo, Duration janela) {}
@@ -43,6 +47,34 @@ public record PropriedadesSeguranca(
         @Override
         public String toString() {
             return "Jwt[emissor=" + emissor + "]";
+        }
+    }
+
+    /**
+     * Verificação em duas etapas (T041).
+     *
+     * @param chave cifra os segredos no banco; vazia desliga o recurso, e trocar invalida quem já ativou
+     * @param perfisObrigatorios perfis que só usam o sistema com a verificação ativa
+     */
+    public record SegundoFator(
+            String chave,
+            Set<Perfil> perfisObrigatorios,
+            @NotBlank String emissor) {
+
+        static final int CHAVE_MINIMA = 32;
+
+        public SegundoFator {
+            chave = chave == null ? "" : chave.strip();
+            perfisObrigatorios = perfisObrigatorios == null ? Set.of() : Set.copyOf(perfisObrigatorios);
+            if (!chave.isEmpty() && chave.length() < CHAVE_MINIMA) {
+                throw new IllegalArgumentException(
+                        "SEGUNDO_FATOR_CHAVE precisa de pelo menos " + CHAVE_MINIMA + " caracteres");
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "SegundoFator[perfisObrigatorios=" + perfisObrigatorios + "]";
         }
     }
 

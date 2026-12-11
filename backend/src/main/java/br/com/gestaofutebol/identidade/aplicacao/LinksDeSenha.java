@@ -112,6 +112,16 @@ public class LinksDeSenha {
                 """.formatted(usuario.nome(), urlDoApp));
     }
 
+    public void avisarDuasEtapas(Usuario usuario, boolean ativada) {
+        enviar(usuario, "Verificação em duas etapas " + (ativada ? "ativada" : "desativada"), """
+                Olá, %s.
+
+                A verificação em duas etapas do seu acesso foi %s. Se não foi você nem o gestor do clube, troque a \
+                sua senha em %s/esqueci-a-senha e avise o gestor.
+                """.formatted(
+                        usuario.nome(), ativada ? "ativada" : "desativada", urlDoApp));
+    }
+
     private boolean enviar(Usuario usuario, String assunto, String corpo) {
         if (!canal.disponivel()) {
             return false;

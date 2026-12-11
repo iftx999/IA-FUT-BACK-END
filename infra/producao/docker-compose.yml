@@ -1,0 +1,133 @@
+# Produção em um servidor (T039). Roteiro em docs/14-implantacao.md.
+# Os segredos vêm do .env desta pasta, criado por preparar-ambiente.sh. Sem eles, nada sobe.
+name: ${PROJETO:-gestao-futebol-producao}
+
+x-comum: &comum
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: json-file
+    options: { max-size: 20m, max-file: '5' }
+
+services:
+  proxy:
+    <<: *comum
+    image: caddy:2-alpine
+    environment:
+      DOMINIO: ${DOMINIO:?defina o endereço do site}
+    ports:
+      - '${PORTA_HTTP:-80}:80'
+      - '${PORTA_HTTPS:-443}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    networks: [site]
+    depends_on: [web]
+
+  web:
+    <<: *comum
+    image: gestao-futebol-web:${VERSAO:-atual}
+    build: ${PASTA_DO_FRONT:-../../frontend}
+    environment:
+      LIMITE_SENHA: ${LIMITE_SENHA:-20r/m}
+      LIMITE_SENHA_FOLGA: ${LIMITE_SENHA_FOLGA:-20}
+      LIMITE_API: ${LIMITE_API:-30r/s}
+      LIMITE_API_FOLGA: ${LIMITE_API_FOLGA:-200}
+    networks: [site]
+
+  backend:
+    <<: *comum
+    image: gestao-futebol-backend:${VERSAO:-atual}
+    build: ../../backend
+    # Tudo do .env chega ao back-end, inclusive o que for opcional (docs/14-implantacao.md).
+    env_file: .env
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-gestao_futebol}
+      DB_USER: ${DB_USER:-gestao_app}
+      DB_PASSWORD: ${DB_PASSWORD:?rode preparar-ambiente.sh}
+      DB_ADMIN_USER: ${DB_ADMIN_USER:-gestao}
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?rode preparar-ambiente.sh}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-gestao}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?rode preparar-ambiente.sh}
+      JWT_SEGREDO: ${JWT_SEGREDO:?rode preparar-ambiente.sh}
+      APP_URL: https://${DOMINIO}
+      IA_URL: http://ia-service:8090
+      # Fixos em produção.
+      SPRING_PROFILES_ACTIVE: ''
+      COOKIE_SEGURO: 'true'
+      ACTUATOR_EXPOSICAO: health
+      SPRINGDOC_API_DOCS_ENABLED: 'false'
+      SPRINGDOC_SWAGGER_UI_ENABLED: 'false'
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SMTP_EXIGE_TLS: ${SMTP_EXIGE_TLS:-true}
+      LOG_FORMAT: ${LOG_FORMAT:-ecs}
+      # Segredos que o back-end não usa.
+      ANTHROPIC_API_KEY: ''
+      BACKUP_SENHA: ''
+    networks: [site, dados]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  # Opcional: docker compose --profile ia up -d. Nunca usa o LLM simulado, que é só para teste.
+  ia-service:
+    <<: *comum
+    profiles: [ia]
+    image: gestao-futebol-ia:${VERSAO:-atual}
+    build: ../../ia-service
+    environment:
+      IA_PROVEDOR: anthropic
+      IA_TOKEN_SERVICO: ${IA_TOKEN_SERVICO:-}
+      IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    networks: [site]
+
+  postgres:
+    <<: *comum
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gestao_futebol}
+      POSTGRES_USER: ${DB_ADMIN_USER:-gestao}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?rode preparar-ambiente.sh}
+      DB_APP_USER: ${DB_USER:-gestao_app}
+      DB_APP_PASSWORD: ${DB_PASSWORD:?rode preparar-ambiente.sh}
+    volumes:
+      - banco:/var/lib/postgresql/data
+      - ../postgres:/docker-entrypoint-initdb.d:ro
+    networks: [dados]
+    healthcheck:
+      # Pela rede: durante a criação do banco, o servidor provisório só responde no soquete local.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    <<: *comum
+    image: rabbitmq:4.1-alpine
+    # Os dados são guardados pelo nome da máquina: sem nome fixo, a fila some ao recriar o container.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gestao}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?rode preparar-ambiente.sh}
+    volumes:
+      - fila:/var/lib/rabbitmq
+    networks: [dados]
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  site:
+  # Banco e fila: sem saída para a internet.
+  dados:
+    internal: true
+
+volumes:
+  certificados:
+  banco:
+  fila:

@@ -21,7 +21,9 @@ import br.com.gestaofutebol.compartilhado.aplicacao.Calendario;
 import br.com.gestaofutebol.disciplina.dominio.TipoCartao;
 import br.com.gestaofutebol.elenco.dominio.Atleta;
 import br.com.gestaofutebol.elenco.dominio.Posicao;
+import br.com.gestaofutebol.identidade.dominio.CodigoTemporario;
 import br.com.gestaofutebol.identidade.dominio.Perfil;
+import br.com.gestaofutebol.identidade.dominio.SegundosFatores;
 import br.com.gestaofutebol.identidade.dominio.Usuario;
 import br.com.gestaofutebol.importacao.dominio.Equivalencia;
 import br.com.gestaofutebol.importacao.dominio.Equivalencias;
@@ -143,6 +145,9 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
 
     static final Endpoint[] ENDPOINTS = {
         new Endpoint(HttpMethod.GET, "/api/v1/me", null, TODOS),
+        // Iniciar, ativar e desativar (T041) dependem da senha e do código: perfis e fluxo no DuasEtapasIT.
+        new Endpoint(HttpMethod.GET, "/api/v1/me/segundo-fator", null, TODOS),
+        new Endpoint(HttpMethod.POST, "/api/v1/usuarios/{comDuasEtapas}/remover-duas-etapas", null, GESTOR),
         new Endpoint(HttpMethod.GET, "/api/v1/usuarios", null, GESTOR),
         new Endpoint(HttpMethod.GET, "/api/v1/usuarios/" + ID_DO_GESTOR, null, GESTOR),
         new Endpoint(
@@ -209,6 +214,14 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
         new Endpoint(HttpMethod.POST, "/api/v1/lesoes/" + ID_DA_LESAO + "/tratamentos", CORPO_TRATAMENTO, MEDICO),
         new Endpoint(HttpMethod.PUT, "/api/v1/tratamentos/" + ID_DO_TRATAMENTO, CORPO_TRATAMENTO, MEDICO),
         new Endpoint(HttpMethod.GET, "/api/v1/acessos-dado-medico", null, AUDITORES_DO_DADO_MEDICO),
+        new Endpoint(HttpMethod.GET, "/api/v1/atletas/" + ID_DO_ATLETA + "/dados-pessoais", null, GESTOR),
+        new Endpoint(HttpMethod.GET, "/api/v1/pedidos-do-titular", null, AUDITORES_DO_DADO_MEDICO),
+        new Endpoint(
+                HttpMethod.POST,
+                "/api/v1/atletas/" + ID_DO_ATLETA + "/pedidos-do-titular",
+                "{\"tipo\":\"ACESSO\",\"recebidoEm\":\"{hoje}\"}",
+                GESTOR),
+        // Concluir um pedido precisa de um pedido aberto por chamada: perfis testados no PrivacidadeIT.
         new Endpoint(HttpMethod.GET, "/api/v1/formacoes", null, TODOS),
         new Endpoint(HttpMethod.GET, "/api/v1/competicoes/" + ID_DA_LIGA + "/classificacao", null, TODOS),
         new Endpoint(HttpMethod.GET, "/api/v1/competicoes/" + ID_DA_LIGA + "/cenario", null, TODOS),
@@ -386,6 +399,9 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
     @Autowired
     CargasDeTreino cargas;
 
+    @Autowired
+    SegundosFatores fatores;
+
     private int cargasCriadas;
 
     @BeforeAll
@@ -542,6 +558,14 @@ class MatrizDePerfisIT extends ComApiFootballLocal {
                                     .desativado())
                             .id()
                             .toString());
+        }
+        if (caminho.contains("{comDuasEtapas}")) {
+            UUID id = cenario.novoUsuario(clube.id(), Perfil.ANALISTA).id();
+            cenario.noClube(clube.id(), () -> {
+                fatores.iniciar(id, CodigoTemporario.novoSegredo(), Instant.now());
+                return fatores.ativar(id, 1, Instant.now());
+            });
+            caminho = caminho.replace("{comDuasEtapas}", id.toString());
         }
         if (caminho.contains("{aDesativar}")) {
             caminho = caminho.replace(

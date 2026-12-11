@@ -166,8 +166,22 @@ gf:
       convite:
         maximo: ${CONVITE_MAXIMO_ENVIOS:5}
         janela: ${CONVITE_JANELA:PT1H}
+      # Códigos errados na verificação em duas etapas (T041).
+      codigo:
+        maximo: ${CODIGO_MAXIMO_TENTATIVAS:5}
+        janela: ${CODIGO_JANELA:PT15M}
       # Apaga sessões, links e tentativas vencidos.
       limpeza: ${ACESSO_LIMPEZA:PT6H}
+    # Verificação em duas etapas (T041, ADR 0019). A chave cifra os segredos (32+ caracteres): vazia desliga
+    # o recurso; trocada, quem já ativou não entra mais. Perfis que são obrigados a usar: decisão em aberto.
+    segundo-fator:
+      chave: ${SEGUNDO_FATOR_CHAVE:}
+      perfis-obrigatorios: ${SEGUNDO_FATOR_PERFIS:}
+      emissor: ${SEGUNDO_FATOR_EMISSOR:Gestão de Futebol}
+  privacidade:
+    # Pedido do atleta sobre os próprios dados (T040): dias corridos para responder, contados da chegada.
+    # Premissa a confirmar com o jurídico: 15 dias, o prazo da LGPD (art. 19, II) para a declaração completa.
+    prazo-do-pedido-dias: ${PRIVACIDADE_PRAZO_DO_PEDIDO_DIAS:15}
   clube:
     escudo:
       # Tamanho máximo do escudo enviado (PNG, JPEG ou WebP).

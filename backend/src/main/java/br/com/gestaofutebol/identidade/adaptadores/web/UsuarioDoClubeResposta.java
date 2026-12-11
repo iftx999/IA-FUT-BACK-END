@@ -15,10 +15,14 @@ public record UsuarioDoClubeResposta(
         SituacaoDoUsuario situacao,
 
         @Schema(nullable = true, description = "Validade do convite, só para quem ainda não definiu a senha.")
-        Instant conviteVenceEm) {
+        Instant conviteVenceEm,
+
+        @Schema(description = "Se a pessoa ativou a verificação em duas etapas.")
+        boolean duasEtapas) {
 
     static UsuarioDoClubeResposta de(UsuarioDoClube item) {
         var u = item.usuario();
-        return new UsuarioDoClubeResposta(u.id(), u.nome(), u.email(), u.perfil(), u.situacao(), item.conviteVenceEm());
+        return new UsuarioDoClubeResposta(
+                u.id(), u.nome(), u.email(), u.perfil(), u.situacao(), item.conviteVenceEm(), item.duasEtapas());
     }
 }

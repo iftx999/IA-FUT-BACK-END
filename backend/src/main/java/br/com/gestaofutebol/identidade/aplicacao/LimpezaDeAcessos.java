@@ -47,7 +47,9 @@ public class LimpezaDeAcessos {
         Instant corte = relogio.instant().minus(FOLGA);
         Duration maiorJanela = politica.senha().janela();
         for (Duration janela : new Duration[] {
-            politica.recuperacao().janela(), politica.convite().janela()
+            politica.recuperacao().janela(),
+            politica.convite().janela(),
+            politica.codigo().janela()
         }) {
             maiorJanela = janela.compareTo(maiorJanela) > 0 ? janela : maiorJanela;
         }

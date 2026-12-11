@@ -10,7 +10,9 @@ public interface TentativasDeAcesso {
         /** Senha errada, no login ou na troca da própria senha. */
         SENHA,
         RECUPERACAO,
-        CONVITE
+        CONVITE,
+        /** Código errado na verificação em duas etapas. */
+        CODIGO
     }
 
     void registrar(Tipo tipo, String chave, Instant quando);

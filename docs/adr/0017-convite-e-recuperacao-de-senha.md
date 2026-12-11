@@ -30,8 +30,8 @@ Opção 2, com o mesmo mecanismo para convite e recuperação.
 
 - Sem servidor de e-mail (`SPRING_MAIL_HOST`) não há convite nem recuperação pela tela: a API responde 503 com a explicação.
 - Quem souber o e-mail de alguém consegue travar o login dessa pessoa por até 15 min errando a senha. É o preço do limite por e-mail; a recuperação destrava.
-- O limite por endereço de rede fica com o proxy reverso, que conhece o endereço real. Precisa ser configurado na implantação.
+- O limite por endereço de rede fica com o proxy reverso, que conhece o endereço real. Feito na T039 (ADR 0018).
 - Mudança de perfil ou desativação vale na hora para a gestão de usuários e para renovar a sessão; nas outras telas, o token de acesso já emitido dura até `JWT_DURACAO_ACESSO` (15 min).
 - O gestor pode dar o perfil MEDICO a alguém, o que abre dado de saúde. A tela avisa e a trilha registra.
 - O e-mail é único em todo o sistema: a mesma pessoa não participa de dois clubes com o mesmo e-mail, e o convite recusado revela que o e-mail já tem cadastro.
-- Fora desta decisão: segundo fator, SSO e troca do e-mail de acesso.
+- Fora desta decisão: segundo fator (feito na T041, ADR 0019), SSO e troca do e-mail de acesso.

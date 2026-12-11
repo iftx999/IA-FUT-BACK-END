@@ -15,6 +15,8 @@ gf:
   seguranca:
     jwt:
       segredo: segredo-de-teste-com-pelo-menos-32-caracteres
+    segundo-fator:
+      chave: chave-do-segundo-fator-de-teste-com-32-caracteres
   conectores:
     rss:
       # Os feeds dos testes vêm de um servidor local (ServidorDeFeeds).

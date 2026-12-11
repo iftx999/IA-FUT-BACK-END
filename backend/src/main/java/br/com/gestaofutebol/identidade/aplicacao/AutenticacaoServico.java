@@ -1,7 +1,6 @@
 package br.com.gestaofutebol.identidade.aplicacao;
 
 import br.com.gestaofutebol.identidade.dominio.CodificadorDeSenha;
-import br.com.gestaofutebol.identidade.dominio.EmissorDeTokenAcesso;
 import br.com.gestaofutebol.identidade.dominio.TokenRenovacao;
 import br.com.gestaofutebol.identidade.dominio.TokensRenovacao;
 import br.com.gestaofutebol.identidade.dominio.Usuario;
@@ -11,6 +10,7 @@ import java.time.Instant;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Casos de uso de login, renovação de sessão e saída. */
 @Service
@@ -19,50 +19,64 @@ public class AutenticacaoServico {
     private final Usuarios usuarios;
     private final TokensRenovacao tokens;
     private final CodificadorDeSenha codificador;
-    private final EmissorDeTokenAcesso emissor;
-    private final PoliticaDeSessao politica;
+    private final EmissaoDeSessao emissao;
     private final ControleDeTentativas tentativas;
+    private final SegundoFatorServico segundoFator;
+    private final TransactionTemplate transacao;
     private final Clock relogio;
 
     public AutenticacaoServico(
             Usuarios usuarios,
             TokensRenovacao tokens,
             CodificadorDeSenha codificador,
-            EmissorDeTokenAcesso emissor,
-            PoliticaDeSessao politica,
+            EmissaoDeSessao emissao,
             ControleDeTentativas tentativas,
+            SegundoFatorServico segundoFator,
+            TransactionTemplate transacao,
             Clock relogio) {
         this.usuarios = usuarios;
         this.tokens = tokens;
         this.codificador = codificador;
-        this.emissor = emissor;
-        this.politica = politica;
+        this.emissao = emissao;
         this.tentativas = tentativas;
+        this.segundoFator = segundoFator;
+        this.transacao = transacao;
         this.relogio = relogio;
     }
 
     /**
      * Login. Cada recusa conta para o limite do e-mail digitado, exista ou não.
      *
+     * @param codigo da verificação em duas etapas; só é pedido a quem acertou a senha e a ativou
      * @throws MuitasTentativasException se o e-mail passou do limite, mesmo com a senha certa
      */
-    @Transactional(noRollbackFor = CredenciaisInvalidasException.class)
-    public SessaoEmitida entrar(String email, String senha) {
+    public SessaoEmitida entrar(String email, String senha, String codigo) {
+        // A recusa sai como retorno, e não exceção, para a tentativa ficar gravada.
+        Usuario usuario = transacao
+                .execute(status -> comSenhaCerta(email, senha))
+                .orElseThrow(CredenciaisInvalidasException::new);
+        segundoFator.conferirNoLogin(usuario, codigo);
+        return transacao.execute(status -> {
+            tentativas.senhaCerta(email);
+            return emissao.emitir(usuario, relogio.instant());
+        });
+    }
+
+    private Optional<Usuario> comSenhaCerta(String email, String senha) {
         tentativas.conferirSenha(email);
         Optional<Usuario> encontrado = usuarios.paraAutenticacaoPorEmail(Usuario.normalizarEmail(email));
         if (encontrado.isEmpty()) {
             codificador.simularVerificacao(senha);
             tentativas.senhaErrada(email);
-            throw new CredenciaisInvalidasException();
+            return Optional.empty();
         }
         Usuario usuario = encontrado.get();
         boolean senhaConfere = codificador.confere(senha, usuario.senhaHash());
         if (!senhaConfere || !usuario.ativo()) {
             tentativas.senhaErrada(email);
-            throw new CredenciaisInvalidasException();
+            return Optional.empty();
         }
-        tentativas.senhaCerta(email);
-        return emitirSessao(usuario, relogio.instant());
+        return encontrado;
     }
 
     /**
@@ -89,7 +103,7 @@ public class AutenticacaoServico {
                 .orElseThrow(SessaoInvalidaException::new);
         token.revogar(agora);
         tokens.salvar(token);
-        return emitirSessao(usuario, agora);
+        return emissao.emitir(usuario, agora);
     }
 
     /** Revoga o token de renovação informado. Idempotente: token ausente ou desconhecido é ignorado. */
@@ -102,13 +116,5 @@ public class AutenticacaoServico {
             token.revogar(relogio.instant());
             tokens.salvar(token);
         });
-    }
-
-    private SessaoEmitida emitirSessao(Usuario usuario, Instant agora) {
-        String valorBruto = TokenRenovacao.gerarValorBruto();
-        TokenRenovacao renovacao =
-                TokenRenovacao.novo(usuario.id(), valorBruto, agora.plus(politica.duracaoRenovacao()));
-        tokens.salvar(renovacao);
-        return new SessaoEmitida(agora, emissor.emitir(usuario, agora), valorBruto, renovacao.expiraEm());
     }
 }

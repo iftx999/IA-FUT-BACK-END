@@ -43,6 +43,21 @@ public class ControleDeTentativas {
         tentativas.esquecer(Tipo.SENHA, chave(email));
     }
 
+    /** @throws MuitasTentativasException se passou do limite de códigos errados nas duas etapas */
+    public void conferirCodigo(String email) {
+        espera(Tipo.CODIGO, email).ifPresent(falta -> {
+            throw new MuitasTentativasException(falta);
+        });
+    }
+
+    public void codigoErrado(String email) {
+        tentativas.registrar(Tipo.CODIGO, chave(email), relogio.instant());
+    }
+
+    public void codigoCerto(String email) {
+        tentativas.esquecer(Tipo.CODIGO, chave(email));
+    }
+
     /** Conta o pedido, se ainda couber. */
     public boolean cabeRecuperacao(String email) {
         if (espera(Tipo.RECUPERACAO, email).isPresent()) {
@@ -65,6 +80,7 @@ public class ControleDeTentativas {
             case SENHA -> politica.senha();
             case RECUPERACAO -> politica.recuperacao();
             case CONVITE -> politica.convite();
+            case CODIGO -> politica.codigo();
         };
         Instant agora = relogio.instant();
         return limite.espera(

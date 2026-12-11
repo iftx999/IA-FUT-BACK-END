@@ -26,7 +26,13 @@ public record EventoDeUsuario(
         DESATIVADO,
         REATIVADO,
         SENHA_TROCADA,
-        SENHA_RECUPERADA
+        SENHA_RECUPERADA,
+        DUAS_ETAPAS_ATIVADAS,
+        DUAS_ETAPAS_DESATIVADAS,
+        /** Pelo gestor ou, sem autor, pela plataforma. */
+        DUAS_ETAPAS_REMOVIDAS,
+        CODIGOS_DE_RECUPERACAO_NOVOS,
+        CODIGO_DE_RECUPERACAO_USADO
     }
 
     public static EventoDeUsuario de(Usuario usuario, UUID autorId, Tipo tipo, Instant agora) {

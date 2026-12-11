@@ -104,6 +104,9 @@ Ordem sugerida: T001, T002, T003, depois T004, T005 e T006 em qualquer ordem, de
 |---|---|---|
 | T037 | Gestão de usuários e senhas | T002, T003, T010 |
 | T038 | Cadastro de clube novo | T003, T037 |
+| T039 | Implantação e backup | T037, T038 |
+| T040 | Dados pessoais do atleta: cópia e pedidos | T005, T008, T037 |
+| T041 | Verificação em duas etapas | T037, T039 |
 
 ## Documentos
 
@@ -121,6 +124,8 @@ Ordem sugerida: T001, T002, T003, depois T004, T005 e T006 em qualquer ordem, de
 | `docs/09-carga-de-treino.md` | Carga de treino, minutos jogados e modelo de CSV |
 | `docs/10-fadiga.md` | Fadiga por regras: níveis, motivos e regras configuráveis |
 | `docs/13-usuarios-e-clubes.md` | Convites, senhas, situação dos usuários e comando de clube novo |
+| `docs/14-implantacao.md` | Pôr no ar, atualizar, backup e restauração |
+| `docs/15-dados-pessoais.md` | Cópia dos dados do atleta e pedidos de acesso e correção |
 | `docs/adr/` | Decisões de arquitetura e lista dos ADRs esperados |
 
 ## Decisões em aberto
@@ -141,7 +146,10 @@ Ordem sugerida: T001, T002, T003, depois T004, T005 e T006 em qualquer ordem, de
 - Cruzamento com o elenco (T030): amostra mínima de 3 jogos e diferença mínima de 0,25 gol por jogo para virar risco ou vantagem (`gf.adversario.cruzamento.*`), a confirmar com a comissão técnica.
 - Cenários da tabela (T033): só certezas matemáticas, sem probabilidade. Decidir se vale investir num modelo de probabilidade validado. Confirmar também a ordem de desempate e as zonas de cada competição, porque elas mudam o cenário.
 - Campo tático avançado (T034): duas versões por jogo (A e B), limite de 30 setas por versão (`TATICA_MAXIMO_SETAS`) e três tipos de seta (deslocamento, apoio e marcação). Confirmar com a comissão técnica.
-- Acesso (T037, ADR 0017): convite vale 72 h, recuperação 1 h, senha de 10 caracteres ou mais, pausa de 15 min após 10 senhas erradas. Confirmar os valores e se haverá segundo fator para o perfil médico.
+- Acesso (T037, ADR 0017): convite vale 72 h, recuperação 1 h, senha de 10 caracteres ou mais, pausa de 15 min após 10 senhas erradas. Confirmar os valores.
+- Verificação em duas etapas (T041, ADR 0019): opcional para todos. Decidir se médico e gestor serão obrigados (`SEGUNDO_FATOR_PERFIS`).
+- Implantação (T039, ADR 0018): qual servidor e domínio, para onde vai a cópia externa do backup, dias de guarda (provisório: 14) e limites por endereço de rede (provisório: 20 tentativas de acesso por minuto).
+- Dados pessoais do atleta (T040): prazo de 15 dias para responder (`PRIVACIDADE_PRAZO_DO_PEDIDO_DIAS`), exclusão e prazo de guarda, base legal e texto de consentimento. Confirmar com o jurídico.
 - Escopo: só profissional masculino, ou também base e feminino.
 - Template de front-end (ng-matero ou Sakai-NG): confirmar licença e versão do Angular (T001).
 - Sistema de GPS do clube (T032).

@@ -24,7 +24,9 @@ Lesão e tratamento são dados de saúde, categoria sensível da LGPD. Este docu
 - JWT de curta duração, com renovação. Credencial errada não revela qual campo falhou.
 - Segredos e chaves por ambiente, fora do repositório.
 - Convite e recuperação de senha por link de uso único; limite de tentativas por e-mail; trilha de quem mexeu em cada acesso (ADR 0017).
-- Na implantação: limite de requisições por endereço de rede no proxy reverso, principalmente em `/api/v1/auth/`.
+- Verificação em duas etapas por aplicativo autenticador, que pode ser exigida por perfil (ADR 0019).
+- Limite de requisições por endereço de rede no proxy, mais rígido no login e nas senhas; HTTPS e política de segurança de conteúdo (ADR 0018).
+- Backup cifrado. A cópia tem dado de saúde: vale o mesmo cuidado do banco, e o prazo de guarda segue a política de retenção.
 
 ## Telefone e WhatsApp (T031)
 
@@ -47,7 +49,7 @@ Lesão e tratamento são dados de saúde, categoria sensível da LGPD. Este docu
 
 - Ações sensíveis ficam em trilha de auditoria.
 - Política de retenção e exclusão de dados definida com o jurídico antes de entrar em produção.
-- Atleta pode pedir acesso e correção dos próprios dados.
+- Atleta pode pedir acesso e correção dos próprios dados: cópia e registro do pedido em `docs/15-dados-pessoais.md` (T040).
 
 ## Checklist por tarefa
 

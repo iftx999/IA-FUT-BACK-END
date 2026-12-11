@@ -11,6 +11,7 @@ import br.com.gestaofutebol.identidade.dominio.EventoDeUsuario;
 import br.com.gestaofutebol.identidade.dominio.EventoDeUsuario.Tipo;
 import br.com.gestaofutebol.identidade.dominio.EventosDeUsuario;
 import br.com.gestaofutebol.identidade.dominio.Perfil;
+import br.com.gestaofutebol.identidade.dominio.SegundosFatores;
 import br.com.gestaofutebol.identidade.dominio.SituacaoDoUsuario;
 import br.com.gestaofutebol.identidade.dominio.TipoDeTokenDeSenha;
 import br.com.gestaofutebol.identidade.dominio.TokenRenovacao;
@@ -23,6 +24,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,6 +48,8 @@ public class GestaoDeUsuarios {
     private final LinksDeSenha links;
     private final ControleDeTentativas tentativas;
     private final EventosDeUsuario eventos;
+    private final SegundosFatores fatores;
+    private final SegundoFatorServico segundoFator;
     private final CodificadorDeSenha codificador;
     private final Clubes clubes;
     private final ContextoDeClube contexto;
@@ -59,6 +63,8 @@ public class GestaoDeUsuarios {
             LinksDeSenha links,
             ControleDeTentativas tentativas,
             EventosDeUsuario eventos,
+            SegundosFatores fatores,
+            SegundoFatorServico segundoFator,
             CodificadorDeSenha codificador,
             Clubes clubes,
             ContextoDeClube contexto,
@@ -70,6 +76,8 @@ public class GestaoDeUsuarios {
         this.links = links;
         this.tentativas = tentativas;
         this.eventos = eventos;
+        this.fatores = fatores;
+        this.segundoFator = segundoFator;
         this.codificador = codificador;
         this.clubes = clubes;
         this.contexto = contexto;
@@ -77,8 +85,11 @@ public class GestaoDeUsuarios {
         this.relogio = relogio;
     }
 
-    /** @param conviteVenceEm só para quem está com convite aberto */
-    public record UsuarioDoClube(Usuario usuario, Instant conviteVenceEm) {}
+    /**
+     * @param conviteVenceEm só para quem está com convite aberto
+     * @param duasEtapas se a pessoa ativou a verificação em duas etapas
+     */
+    public record UsuarioDoClube(Usuario usuario, Instant conviteVenceEm, boolean duasEtapas) {}
 
     /** @param emailEnviado falso quando o usuário foi salvo, mas o servidor de e-mail recusou o convite */
     public record Convite(UsuarioDoClube usuario, boolean emailEnviado) {}
@@ -94,9 +105,11 @@ public class GestaoDeUsuarios {
                 .filter(Usuario::convitePendente)
                 .map(Usuario::id)
                 .toList());
+        Set<UUID> comDuasEtapas =
+                fatores.ativos(pagina.itens().stream().map(Usuario::id).toList());
         return new Pagina<>(
                 pagina.itens().stream()
-                        .map(u -> new UsuarioDoClube(u, validades.get(u.id())))
+                        .map(u -> new UsuarioDoClube(u, validades.get(u.id()), comDuasEtapas.contains(u.id())))
                         .toList(),
                 pagina.pagina(),
                 pagina.tamanho(),
@@ -229,6 +242,23 @@ public class GestaoDeUsuarios {
         return enviar(criado);
     }
 
+    /** Para quem perdeu o celular e os códigos de recuperação. A pessoa volta a entrar só com a senha. */
+    public UsuarioDoClube removerDuasEtapas(UUID autorId, UUID id) {
+        UsuarioDoClube depois = transacao.execute(status -> {
+            exigirGestorAtivo(autorId);
+            if (id.equals(autorId)) {
+                throw new ConflitoException("Para desativar a sua, use Minha conta.");
+            }
+            Usuario usuario = existente(id);
+            if (!segundoFator.remover(usuario, autorId)) {
+                throw new ConflitoException("Esta pessoa não usa a verificação em duas etapas.");
+            }
+            return comValidade(usuario);
+        });
+        links.avisarDuasEtapas(depois.usuario(), false);
+        return depois;
+    }
+
     private ConviteCriado novoConvite(Usuario usuario, UUID autorId, Tipo tipo) {
         tentativas.contarConvite(usuario.email());
         eventos.registrar(EventoDeUsuario.de(usuario, autorId, tipo, relogio.instant()));
@@ -242,7 +272,9 @@ public class GestaoDeUsuarios {
         Instant vence = criado.link() == null
                 ? null
                 : relogio.instant().plus(criado.link().validade());
-        return new Convite(new UsuarioDoClube(criado.usuario(), vence), enviado);
+        boolean duasEtapas = Boolean.TRUE.equals(
+                transacao.execute(status -> fatores.ativo(criado.usuario().id())));
+        return new Convite(new UsuarioDoClube(criado.usuario(), vence, duasEtapas), enviado);
     }
 
     /** O token de acesso de um gestor desativado ainda vale por minutos: aqui ele já não manda. */
@@ -264,7 +296,8 @@ public class GestaoDeUsuarios {
                 usuario,
                 usuario.convitePendente()
                         ? tokens.validadeDosConvites(List.of(usuario.id())).get(usuario.id())
-                        : null);
+                        : null,
+                fatores.ativo(usuario.id()));
     }
 
     private String nomeDoClube() {

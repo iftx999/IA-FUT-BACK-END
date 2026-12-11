@@ -1,0 +1,7 @@
+# Única porta de entrada. Com um domínio público, o certificado HTTPS é obtido e renovado sozinho.
+# O Caddy descarta o X-Forwarded-For que vem de fora e põe o endereço real de quem conectou.
+{$DOMINIO} {
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	reverse_proxy web:8080
+}

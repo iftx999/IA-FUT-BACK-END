@@ -100,6 +100,15 @@ class UsuarioController {
     }
 
     @Operation(
+            operationId = "removerDuasEtapasDoUsuario",
+            summary = "Remover a verificação em duas etapas de quem perdeu o celular (somente GESTOR)",
+            description = "Encerra as sessões da pessoa, que volta a entrar só com a senha. Ninguém remove a própria.")
+    @PostMapping("/{id}/remover-duas-etapas")
+    UsuarioDoClubeResposta removerDuasEtapas(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return UsuarioDoClubeResposta.de(gestao.removerDuasEtapas(autor(jwt), id));
+    }
+
+    @Operation(
             operationId = "listarHistoricoDoUsuario",
             summary = "Quem mudou o quê no acesso desta pessoa, do mais novo para o mais antigo (somente GESTOR)")
     @GetMapping("/{id}/historico")

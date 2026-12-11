@@ -838,6 +838,29 @@
         "required" : [ "codigo" ],
         "type" : "object"
       },
+      "CodigoRequisicao" : {
+        "properties" : {
+          "codigo" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo" ],
+        "type" : "object"
+      },
+      "CodigosDeRecuperacaoResposta" : {
+        "properties" : {
+          "codigos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "codigos" ],
+        "type" : "object"
+      },
       "ColetaDoFatoResposta" : {
         "properties" : {
           "concluidaEm" : {
@@ -1103,6 +1126,23 @@
         "required" : [ "competicaoId", "fonteId", "nome", "temporada" ],
         "type" : "object"
       },
+      "ConcluirPedidoRequisicao" : {
+        "properties" : {
+          "resposta" : {
+            "description" : "O que foi respondido ao atleta. Sem dado clínico.",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "situacao" : {
+            "description" : "ATENDIDO ou RECUSADO",
+            "enum" : [ "ABERTO", "ATENDIDO", "RECUSADO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "resposta", "situacao" ],
+        "type" : "object"
+      },
       "ConectorResposta" : {
         "properties" : {
           "codigo" : {
@@ -1261,6 +1301,36 @@
           }
         },
         "required" : [ "emailEnviado", "usuario" ],
+        "type" : "object"
+      },
+      "CopiaDosDadosResposta" : {
+        "properties" : {
+          "atletaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "atletaNome" : {
+            "type" : "string"
+          },
+          "foraDaCopia" : {
+            "description" : "O que fala do atleta e não vem nesta cópia, com o motivo.",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "geradaEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "secoes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SecaoDeDadosResposta"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "atletaId", "atletaNome", "foraDaCopia", "geradaEm", "secoes" ],
         "type" : "object"
       },
       "CoresDoClubeRequisicao" : {
@@ -1528,6 +1598,44 @@
           }
         },
         "required" : [ "adversarioId", "adversarioNome", "bolaParada", "comoMandante", "comoVisitante", "competicaoId", "forma", "formacoes", "formato", "geradoEm", "geral", "id", "jogadores", "maisUtilizados", "partidaId", "referenciaEm", "versao" ],
+        "type" : "object"
+      },
+      "DuasEtapasAtivadasResposta" : {
+        "properties" : {
+          "codigos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "sessao" : {
+            "$ref" : "#/components/schemas/TokenResposta"
+          }
+        },
+        "required" : [ "codigos", "sessao" ],
+        "type" : "object"
+      },
+      "DuasEtapasResposta" : {
+        "properties" : {
+          "ativadoEm" : {
+            "description" : "Nulo se não está ativa.",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "codigosRestantes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "disponivel" : {
+            "description" : "Falso quando o sistema não tem a chave configurada.",
+            "type" : "boolean"
+          },
+          "obrigatorio" : {
+            "description" : "O perfil da pessoa exige a verificação.",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "ativadoEm", "codigosRestantes", "disponivel", "obrigatorio" ],
         "type" : "object"
       },
       "ElencoDaFonteResposta" : {
@@ -1856,7 +1964,7 @@
             "type" : [ "string", "null" ]
           },
           "tipo" : {
-            "enum" : [ "CONVIDADO", "CONVITE_REENVIADO", "CONVITE_ACEITO", "NOME_ALTERADO", "PERFIL_ALTERADO", "DESATIVADO", "REATIVADO", "SENHA_TROCADA", "SENHA_RECUPERADA" ],
+            "enum" : [ "CONVIDADO", "CONVITE_REENVIADO", "CONVITE_ACEITO", "NOME_ALTERADO", "PERFIL_ALTERADO", "DESATIVADO", "REATIVADO", "SENHA_TROCADA", "SENHA_RECUPERADA", "DUAS_ETAPAS_ATIVADAS", "DUAS_ETAPAS_DESATIVADAS", "DUAS_ETAPAS_REMOVIDAS", "CODIGOS_DE_RECUPERACAO_NOVOS", "CODIGO_DE_RECUPERACAO_USADO" ],
             "type" : "string"
           }
         },
@@ -2480,6 +2588,29 @@
         "required" : [ "atleta", "previsaoRetorno", "status" ],
         "type" : "object"
       },
+      "IniciarDuasEtapasRequisicao" : {
+        "properties" : {
+          "senha" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "senha" ],
+        "type" : "object"
+      },
+      "InicioDasDuasEtapasResposta" : {
+        "properties" : {
+          "endereco" : {
+            "type" : "string"
+          },
+          "segredo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "endereco", "segredo" ],
+        "type" : "object"
+      },
       "ItemDoRelatorioResposta" : {
         "properties" : {
           "descricao" : {
@@ -2925,6 +3056,12 @@
       },
       "LoginRequisicao" : {
         "properties" : {
+          "codigo" : {
+            "description" : "Código da verificação em duas etapas ou de recuperação, para quem a ativou.",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "email" : {
             "format" : "email",
             "maxLength" : 254,
@@ -3798,6 +3935,34 @@
         "required" : [ "itens", "pagina", "tamanho", "totalItens", "totalPaginas" ],
         "type" : "object"
       },
+      "PaginaRespostaPedidoDoTitularResposta" : {
+        "properties" : {
+          "itens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PedidoDoTitularResposta"
+            },
+            "type" : "array"
+          },
+          "pagina" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tamanho" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItens" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPaginas" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "itens", "pagina", "tamanho", "totalItens", "totalPaginas" ],
+        "type" : "object"
+      },
       "PaginaRespostaRegraAlertaResposta" : {
         "properties" : {
           "itens" : {
@@ -4199,6 +4364,59 @@
         "required" : [ "telefone" ],
         "type" : "object"
       },
+      "PedidoDoTitularResposta" : {
+        "properties" : {
+          "atletaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "atletaNome" : {
+            "type" : "string"
+          },
+          "concluidoEm" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "concluidoPor" : {
+            "type" : [ "string", "null" ]
+          },
+          "detalhe" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "prazo" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "recebidoEm" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "registradoPor" : {
+            "type" : "string"
+          },
+          "resposta" : {
+            "type" : [ "string", "null" ]
+          },
+          "situacao" : {
+            "enum" : [ "ABERTO", "ATENDIDO", "RECUSADO" ],
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "ACESSO", "CORRECAO" ],
+            "type" : "string"
+          },
+          "vencido" : {
+            "description" : "Aberto depois do último dia do prazo.",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "atletaId", "atletaNome", "concluidoEm", "concluidoPor", "detalhe", "id", "prazo", "recebidoEm", "registradoPor", "resposta", "situacao", "tipo", "vencido" ],
+        "type" : "object"
+      },
       "PenaltisDoTimeResposta" : {
         "properties" : {
           "cobradores" : {
@@ -4428,6 +4646,26 @@
           }
         },
         "required" : [ "quemAdiciona" ],
+        "type" : "object"
+      },
+      "RegistrarPedidoRequisicao" : {
+        "properties" : {
+          "detalhe" : {
+            "description" : "O que o atleta pediu. Obrigatório na correção. Sem dado clínico.",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "recebidoEm" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "ACESSO", "CORRECAO" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "recebidoEm", "tipo" ],
         "type" : "object"
       },
       "RegraAlertaRequisicao" : {
@@ -4907,6 +5145,34 @@
         "required" : [ "bytesRecentes", "coletasRecentes", "conector", "falhasRecentes", "id", "janelaDias", "nome", "proximaColeta", "status", "taxaDeFalha", "tempoMedioMs", "tipo", "ultimaColeta", "ultimaComSucesso", "ultimoErro" ],
         "type" : "object"
       },
+      "SecaoDeDadosResposta" : {
+        "properties" : {
+          "colunas" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "finalidade" : {
+            "type" : "string"
+          },
+          "linhas" : {
+            "description" : "Cada linha tem um texto por coluna, já escrito para leitura.",
+            "items" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "array"
+          },
+          "titulo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "colunas", "finalidade", "linhas", "titulo" ],
+        "type" : "object"
+      },
       "SecaoDoRelatorioResposta" : {
         "properties" : {
           "afirmacoes" : {
@@ -5284,6 +5550,10 @@
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
+          "duasEtapas" : {
+            "description" : "Se a pessoa ativou a verificação em duas etapas.",
+            "type" : "boolean"
+          },
           "email" : {
             "type" : "string"
           },
@@ -5303,11 +5573,15 @@
             "type" : "string"
           }
         },
-        "required" : [ "conviteVenceEm", "email", "id", "nome", "perfil", "situacao" ],
+        "required" : [ "conviteVenceEm", "duasEtapas", "email", "id", "nome", "perfil", "situacao" ],
         "type" : "object"
       },
       "UsuarioResposta" : {
         "properties" : {
+          "deveAtivarDuasEtapas" : {
+            "description" : "O perfil exige a verificação em duas etapas: até ativar, nada mais responde.",
+            "type" : "boolean"
+          },
           "email" : {
             "type" : "string"
           },
@@ -5323,7 +5597,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "email", "id", "nome", "perfil" ],
+        "required" : [ "deveAtivarDuasEtapas", "email", "id", "nome", "perfil" ],
         "type" : "object"
       },
       "VagaResposta" : {
@@ -5925,6 +6199,35 @@
         "tags" : [ "Elenco" ]
       }
     },
+    "/api/v1/atletas/{atletaId}/dados-pessoais" : {
+      "get" : {
+        "description" : "A parte clínica sai por listarLesoesDoAtleta, com perfil MEDICO e auditoria.",
+        "operationId" : "obterCopiaDosDados",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "atletaId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CopiaDosDadosResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tudo o que o clube guarda sobre o atleta, sem a parte clínica (somente GESTOR)",
+        "tags" : [ "Privacidade" ]
+      }
+    },
     "/api/v1/atletas/{atletaId}/lesoes" : {
       "get" : {
         "operationId" : "listarLesoesDoAtleta",
@@ -5990,6 +6293,44 @@
         },
         "summary" : "Registra lesão ATIVA (MEDICO). O status do atleta passa a LESIONADO.",
         "tags" : [ "Departamento médico" ]
+      }
+    },
+    "/api/v1/atletas/{atletaId}/pedidos-do-titular" : {
+      "post" : {
+        "operationId" : "registrarPedidoDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "atletaId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistrarPedidoRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoDoTitularResposta"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra um pedido do atleta, com o prazo contado da data em que chegou (somente GESTOR)",
+        "tags" : [ "Privacidade" ]
       }
     },
     "/api/v1/atletas/{id}" : {
@@ -6158,7 +6499,7 @@
     },
     "/api/v1/auth/login" : {
       "post" : {
-        "description" : "Devolve o token de acesso e grava o token de renovação em cookie HttpOnly. Credencial inválida devolve 401 sem indicar qual campo falhou.",
+        "description" : "Devolve o token de acesso e grava o token de renovação em cookie HttpOnly. Credencial inválida devolve 401 sem indicar qual campo falhou. Com a verificação em duas etapas ativa, a senha certa sem código devolve 401 com segundoFator = EXIGIDO.",
         "operationId" : "entrar",
         "requestBody" : {
           "content" : {
@@ -8452,9 +8793,140 @@
         "tags" : [ "Autenticação" ]
       }
     },
+    "/api/v1/me/segundo-fator" : {
+      "get" : {
+        "operationId" : "obterDuasEtapas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DuasEtapasResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Situação da própria verificação em duas etapas",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/me/segundo-fator/ativar" : {
+      "post" : {
+        "description" : "Encerra as sessões abertas, devolve uma nova e os códigos de recuperação.",
+        "operationId" : "ativarDuasEtapas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CodigoRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DuasEtapasAtivadasResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ativar a verificação com um código do aplicativo",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/me/segundo-fator/codigos" : {
+      "post" : {
+        "operationId" : "renovarCodigosDeRecuperacao",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CodigoRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CodigosDeRecuperacaoResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Gerar códigos de recuperação novos; os anteriores deixam de valer",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/me/segundo-fator/desativar" : {
+      "post" : {
+        "description" : "Recusado (409) quando o perfil exige a verificação.",
+        "operationId" : "desativarDuasEtapas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CodigoRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Desativar a própria verificação, com um código",
+        "tags" : [ "Autenticação" ]
+      }
+    },
+    "/api/v1/me/segundo-fator/iniciar" : {
+      "post" : {
+        "description" : "Pede a senha. Só vale depois de confirmar um código em /ativar.",
+        "operationId" : "iniciarDuasEtapas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IniciarDuasEtapasRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InicioDasDuasEtapasResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Gerar o segredo para o aplicativo autenticador",
+        "tags" : [ "Autenticação" ]
+      }
+    },
     "/api/v1/me/senha" : {
       "post" : {
-        "description" : "Encerra todas as sessões, inclusive a atual: entre de novo com a senha nova.",
+        "description" : "Encerra as sessões abertas e devolve uma nova para quem trocou.",
         "operationId" : "trocarSenha",
         "requestBody" : {
           "content" : {
@@ -8467,8 +8939,15 @@
           "required" : true
         },
         "responses" : {
-          "204" : {
-            "description" : "No Content"
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResposta"
+                }
+              }
+            },
+            "description" : "OK"
           }
         },
         "summary" : "Trocar a própria senha",
@@ -9417,6 +9896,95 @@
         "tags" : [ "Adversário" ]
       }
     },
+    "/api/v1/pedidos-do-titular" : {
+      "get" : {
+        "description" : "Abertos pelo prazo mais próximo; concluídos, do mais recente.",
+        "operationId" : "listarPedidosDoTitular",
+        "parameters" : [ {
+          "description" : "true (padrão) para abertos, false para concluídos",
+          "in" : "query",
+          "name" : "abertos",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tamanho",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaRespostaPedidoDoTitularResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pedidos dos atletas sobre os próprios dados (GESTOR e MEDICO)",
+        "tags" : [ "Privacidade" ]
+      }
+    },
+    "/api/v1/pedidos-do-titular/{id}/conclusao" : {
+      "post" : {
+        "operationId" : "concluirPedidoDoTitular",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConcluirPedidoRequisicao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoDoTitularResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registra a resposta dada ao atleta (somente GESTOR). Concluído, o pedido não muda mais.",
+        "tags" : [ "Privacidade" ]
+      }
+    },
     "/api/v1/relatorios/acesso" : {
       "get" : {
         "operationId" : "obterAcessoAoRelatorio",
@@ -10027,6 +10595,35 @@
           }
         },
         "summary" : "Devolver o acesso (somente GESTOR). Quem nunca definiu a senha recebe um convite novo.",
+        "tags" : [ "Usuários" ]
+      }
+    },
+    "/api/v1/usuarios/{id}/remover-duas-etapas" : {
+      "post" : {
+        "description" : "Encerra as sessões da pessoa, que volta a entrar só com a senha. Ninguém remove a própria.",
+        "operationId" : "removerDuasEtapasDoUsuario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDoClubeResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remover a verificação em duas etapas de quem perdeu o celular (somente GESTOR)",
         "tags" : [ "Usuários" ]
       }
     }

@@ -29,7 +29,7 @@ gravar() {
 git read-tree "$commit"
 git rm -rq --cached frontend
 por .github/workflows/ci.yml <"$aqui/ci-back.yml"
-git show "$commit:.github/dependabot.yml" | sed '/ecosystem: npm/,/schedule/d' | por .github/dependabot.yml
+por .github/dependabot.yml <"$aqui/dependabot-back.yml"
 gravar publicar-back
 
 git read-tree "$commit:frontend"
@@ -37,6 +37,6 @@ git show "$commit:docs/api/openapi.json" | por contrato/openapi.json
 git show "$commit:frontend/ng-openapi-gen.json" | sed 's#\.\./docs/api/openapi.json#contrato/openapi.json#' | por ng-openapi-gen.json
 { git show "$commit:frontend/.prettierignore"; echo 'contrato'; } | por .prettierignore
 por .github/workflows/ci.yml <"$aqui/ci-front.yml"
-git show "$commit:.github/dependabot.yml" | sed -e '/ecosystem: maven/,/schedule/d' -e 's#/frontend#/#' | por .github/dependabot.yml
+por .github/dependabot.yml <"$aqui/dependabot-front.yml"
 por README.md <"$aqui/README-front.md"
 gravar publicar-front

@@ -2,10 +2,13 @@ package br.com.gestaofutebol.identidade.adaptadores.seguranca;
 
 import br.com.gestaofutebol.identidade.aplicacao.PoliticaDeAcesso;
 import br.com.gestaofutebol.identidade.aplicacao.PoliticaDeSessao;
+import br.com.gestaofutebol.identidade.aplicacao.PoliticaDoSegundoFator;
 import br.com.gestaofutebol.identidade.dominio.LimiteDeTentativas;
+import br.com.gestaofutebol.identidade.dominio.Perfil;
 import br.com.gestaofutebol.identidade.dominio.PoliticaDeSenha;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -42,6 +45,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 class ConfiguracaoSeguranca {
 
     static final String CLAIM_PERFIL = "perfil";
+    private static final String[] PERFIS =
+            Arrays.stream(Perfil.values()).map(Perfil::name).toArray(String[]::new);
 
     /** Fora do comando de terminal (T038), que não tem servidor web. */
     @Bean
@@ -82,8 +87,11 @@ class ConfiguracaoSeguranca {
                         // Métricas da aplicação (T019): monitoramento, não tela.
                         .requestMatchers("/actuator/metrics", "/actuator/metrics/**")
                         .hasRole("GESTOR")
+                        // O que a sessão sem perfil alcança: ativar a verificação em duas etapas (T041).
+                        .requestMatchers("/api/v1/me", "/api/v1/me/segundo-fator", "/api/v1/me/segundo-fator/**")
+                        .authenticated()
                         .anyRequest()
-                        .authenticated())
+                        .hasAnyRole(PERFIS))
                 .oauth2ResourceServer(
                         o -> o.jwt(j -> j.decoder(decodificador).jwtAuthenticationConverter(conversorDePerfil()))
                                 .authenticationEntryPoint(respostas)
@@ -147,7 +155,15 @@ class ConfiguracaoSeguranca {
                 acesso.validadeDaRecuperacao(),
                 limite(acesso.senha()),
                 limite(acesso.recuperacao()),
-                limite(acesso.convite()));
+                limite(acesso.convite()),
+                limite(acesso.codigo()));
+    }
+
+    @Bean
+    PoliticaDoSegundoFator politicaDoSegundoFator(PropriedadesSeguranca propriedades) {
+        var segundoFator = propriedades.segundoFator();
+        return new PoliticaDoSegundoFator(
+                !segundoFator.chave().isEmpty(), segundoFator.perfisObrigatorios(), segundoFator.emissor());
     }
 
     private static LimiteDeTentativas limite(PropriedadesSeguranca.Limite limite) {

@@ -26,20 +26,22 @@ class EmissorJwt implements EmissorDeTokenAcesso {
     }
 
     @Override
-    public TokenAcesso emitir(Usuario usuario, Instant agora) {
+    public TokenAcesso emitir(Usuario usuario, boolean restrita, Instant agora) {
         Instant expiraEm = agora.plus(propriedades.duracaoAcesso());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
                 .issuer(propriedades.jwt().emissor())
                 .subject(usuario.id().toString())
                 .issuedAt(agora)
                 .expiresAt(expiraEm)
-                .claim(ConfiguracaoSeguranca.CLAIM_PERFIL, usuario.perfil().name())
-                .claim(ContextoDeClubeAtual.CLAIM_CLUBE, usuario.clubeId().toString())
-                .build();
+                .claim(ContextoDeClubeAtual.CLAIM_CLUBE, usuario.clubeId().toString());
+        if (!restrita) {
+            claims.claim(ConfiguracaoSeguranca.CLAIM_PERFIL, usuario.perfil().name());
+        }
         JwsHeader cabecalho = JwsHeader.with(MacAlgorithm.HS256).build();
-        String valor =
-                codificador.encode(JwtEncoderParameters.from(cabecalho, claims)).getTokenValue();
+        String valor = codificador
+                .encode(JwtEncoderParameters.from(cabecalho, claims.build()))
+                .getTokenValue();
         return new TokenAcesso(valor, expiraEm);
     }
 }

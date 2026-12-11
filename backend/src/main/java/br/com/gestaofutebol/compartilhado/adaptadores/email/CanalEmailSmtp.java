@@ -8,8 +8,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 /**
- * E-mail por SMTP (spring.mail.*). Sem {@code spring.mail.host} configurado não há
- * {@link JavaMailSender} e o canal fica indisponível: os alertas vão só para o painel
+ * E-mail por SMTP (spring.mail.*). Sem {@code spring.mail.host}, ou com ele vazio,
+ * o canal fica indisponível: os alertas vão só para o painel
  * e não há convite nem recuperação de senha.
  */
 @Component
@@ -18,8 +18,12 @@ class CanalEmailSmtp implements CanalEmail {
     private final JavaMailSender remetente;
     private final String de;
 
-    CanalEmailSmtp(ObjectProvider<JavaMailSender> remetente, @Value("${gf.alertas.email.remetente}") String de) {
-        this.remetente = remetente.getIfAvailable();
+    CanalEmailSmtp(
+            ObjectProvider<JavaMailSender> remetente,
+            @Value("${spring.mail.host:}") String servidor,
+            @Value("${gf.alertas.email.remetente}") String de) {
+        // Com a variável presente e vazia, o Spring cria o remetente mesmo assim, apontando para localhost.
+        this.remetente = servidor.isBlank() ? null : remetente.getIfAvailable();
         this.de = de;
     }
 

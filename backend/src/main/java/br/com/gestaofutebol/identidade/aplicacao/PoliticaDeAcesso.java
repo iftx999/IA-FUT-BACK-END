@@ -9,7 +9,8 @@ public record PoliticaDeAcesso(
         Duration validadeDaRecuperacao,
         LimiteDeTentativas senha,
         LimiteDeTentativas recuperacao,
-        LimiteDeTentativas convite) {
+        LimiteDeTentativas convite,
+        LimiteDeTentativas codigo) {
 
     public PoliticaDeAcesso {
         exigirPositiva(validadeDoConvite, "validadeDoConvite");
