@@ -33,6 +33,8 @@ Com IA: preencha `ANTHROPIC_API_KEY` e use `docker compose --profile ia up -d --
 ./backup.sh && git pull && git -C ../../../IA-FUT-FRONT-END pull && docker compose up -d --build
 ```
 
+Uma vez por mês, mesmo sem versão nova, traga as correções de segurança do sistema: `docker compose --profile ia build --no-cache`, depois `docker compose up -d` (com `--profile ia`, se usar a IA).
+
 As migrações do banco rodam sozinhas e não voltam atrás: para desfazer, restaure o backup e suba a versão anterior.
 
 ## Backup

@@ -57,3 +57,11 @@ Lesão e tratamento são dados de saúde, categoria sensível da LGPD. Este docu
 - [ ] O endpoint verifica o perfil?
 - [ ] Algum dado clínico vazaria para log, notificação, outra tela ou LLM?
 - [ ] A fonte externa tem licença para esse uso?
+
+## Bibliotecas e imagens de terceiros
+
+- **Versões travadas com hash:** npm (`package-lock.json`) e serviço de IA (`requirements*.txt`, refeitos por `ia-service/travar.sh`). O Maven usa a versão exata do `pom.xml` e do Spring Boot.
+- **Ações do CI e imagens Docker** fixadas pelo conteúdo, com a versão ao lado. Etiqueta pode ser trocada: foi o ataque ao `trivy-action` em março de 2026. Exceção: as imagens dos testes do back-end (Testcontainers), descartáveis e sem segredo.
+- **Versão nova só com 7 dias ou mais**, no Dependabot e no `travar.sh`. Correção de segurança não espera.
+- **O CI falha** com falha alta ou crítica que já tenha correção, nas bibliotecas e nas três imagens que montamos. As imagens do Caddy, do PostgreSQL e do RabbitMQ não são varridas no CI: o Dependabot propõe a troca.
+- **Biblioteca nova:** conferir quem publica, licença, dependências e scripts de instalação, e se não dá para ficar sem ela.

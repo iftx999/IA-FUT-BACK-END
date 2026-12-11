@@ -1,7 +1,7 @@
 # Ambiente local. Credenciais vêm do arquivo .env (copie de .env.example).
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     container_name: gestao-futebol-postgres
     environment:
       POSTGRES_DB: ${DB_NAME:-gestao_futebol}
@@ -25,7 +25,7 @@ services:
   # Servidor de e-mail de desenvolvimento: recebe os e-mails de alerta (SMTP na 1025) e mostra em
   # http://localhost:8025. Nada sai para a internet.
   mailpit:
-    image: axllent/mailpit:v1.27
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
     container_name: gestao-futebol-mailpit
     ports:
       - "1025:1025"
@@ -33,7 +33,7 @@ services:
 
   # Fila de eventos da ingestão (ADR 0008). Painel de gestão em http://localhost:15672.
   rabbitmq:
-    image: rabbitmq:4.1-management-alpine
+    image: rabbitmq:4.1-management-alpine@sha256:0536ef62227b73fa6930a8533b96f1f957a638010a5e04f3e770ba74c646dbf9
     container_name: gestao-futebol-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gestao}

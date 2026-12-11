@@ -65,6 +65,7 @@ tasks/        tarefas por fase
 
 - Git: branches curtas, pull request com revisão e commits no padrão Conventional Commits.
 - CI em todo PR: build, testes, lint, análise estática e varredura de dependências.
+- Dependências (`docs/06-seguranca-e-lgpd.md`): ação do CI fixada pelo commit e imagem pelo digest, com a versão ao lado; mudou o `pyproject.toml`, rode `ia-service/travar.sh`. Versão nova só com 7 dias ou mais, salvo correção de segurança.
 - Definição de pronto: código revisado, testes passando, contrato OpenAPI atualizado, nenhuma regra de negócio sem teste.
 - LGPD desde o início: dados mínimos, consentimento do atleta e trilha de auditoria.
 
@@ -89,7 +90,7 @@ Pré-requisitos: Java 21, Node 22 e Docker. O Maven vem pelo wrapper (`./mvnw`).
 | Testes de ponta a ponta (Playwright; back-end na 8080, de preferência `spring-boot:test-run -Dspring-boot.run.profiles=local`, com `API_FOOTBALL_URL=http://localhost:8091`, `API_FOOTBALL_CHAVE` qualquer, `API_FOOTBALL_COLETAS_POR_PERIODO=100` e `ADVERSARIO_ESCALACAO_MONITOR_INTERVALO=PT10S`; serviço de IA simulado na 8090; igual ao job `e2e` do CI) | `cd frontend && npm run e2e` |
 | Atualizar o contrato OpenAPI (`docs/api/openapi.json`) | `cd backend && ./mvnw verify -Dopenapi.atualizar=true` |
 | Regenerar o cliente da API no front | `cd frontend && npm run api:gerar` |
-| Testes, lint e tipos do serviço de IA | `cd ia-service && .venv/bin/pytest && .venv/bin/ruff check src tests && .venv/bin/mypy` (ambiente: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`) |
+| Testes, lint e tipos do serviço de IA | `cd ia-service && .venv/bin/pytest && .venv/bin/ruff check src tests && .venv/bin/mypy` (ambiente: `python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt && .venv/bin/pip install --no-deps --no-build-isolation -e .`) |
 | Golden set do serviço de IA (simulado; com `IA_PROVEDOR=anthropic`, o modelo real) | `cd ia-service && .venv/bin/python -m ia_service.golden` |
 
 Endereços locais: saúde em `/actuator/health`, OpenAPI em `/api/v1/docs`, Swagger UI em `/api/v1/swagger-ui.html`.

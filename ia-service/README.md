@@ -24,7 +24,7 @@ Serviço de IA em Python com FastAPI (T021, ADR 0013). Extrai fatos de textos e 
 
 | O quê | Comando |
 |---|---|
-| Ambiente | `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"` |
+| Ambiente | `python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt && .venv/bin/pip install --no-deps --no-build-isolation -e .` |
 | Testes, lint e tipos | `.venv/bin/pytest && .venv/bin/ruff check src tests && .venv/bin/ruff format --check src tests && .venv/bin/mypy` |
 | Atualizar o contrato | `IA_ATUALIZAR_CONTRATO=1 .venv/bin/pytest tests/test_contrato.py` |
 | Rodar local (porta 8090) | `IA_TOKEN_SERVICO=token-local .venv/bin/uvicorn ia_service.main:criar_app --factory --port 8090` |
