@@ -34,6 +34,7 @@ class ServicoDeIaIT {
     private static final GenericContainer<?> IA = new GenericContainer<>(
                     new ImageFromDockerfile("gestao-futebol-ia-teste", false)
                             .withFileFromPath("Dockerfile", SERVICO.resolve("Dockerfile"))
+                            .withFileFromPath("requirements.txt", SERVICO.resolve("requirements.txt"))
                             .withFileFromPath("pyproject.toml", SERVICO.resolve("pyproject.toml"))
                             .withFileFromPath("src", SERVICO.resolve("src"))
                             .withFileFromPath("prompts", SERVICO.resolve("prompts"))
