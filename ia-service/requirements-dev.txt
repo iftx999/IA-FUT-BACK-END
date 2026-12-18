@@ -16,9 +16,9 @@ annotated-types==0.8.0 \
     # via
     #   -c requirements.txt
     #   pydantic
-anthropic==2.17.0 \
-    --hash=sha256:0fdabdad0430b23d10329ffbc6f1704bdef5c98e262898ecd210161623b0668a \
-    --hash=sha256:1be6bc44c4eca7e439432737e4af5c7a2d4935c5ebbf7b24cb75560c238a5934
+anthropic==2.20.0 \
+    --hash=sha256:0aeaf59a2136432f2eb56cb99c4567c0e3fb1f844f6a6809fa4b49ab562f88f9 \
+    --hash=sha256:ccea8215a31c3bf5d81eb583c68a4017e1508cb605d2462f65a5cc41ea2d0281
     # via
     #   -c requirements.txt
     #   ia-service (pyproject.toml)
